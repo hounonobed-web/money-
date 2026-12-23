@@ -2,17 +2,29 @@
 
 MoneyClick est un prototype web mobile-first de progression ludique, avec une interface noir et or.
 
-## Démarrer
-Ouvrir `index.html` dans un navigateur, ou activer GitHub Pages sur la branche `main` avec le dossier `/(root)`.
+## Fonctionnalités
+- Interface en français, anglais, espagnol et portugais.
+- Six paliers de démonstration et six clics par palier.
+- Missions, historique et progression sauvegardés localement sur l'appareil.
+- Profil local limité à un pseudonyme facultatif.
+- Aperçu de tableau de bord, sans privilèges administrateur.
+- Icône, manifeste PWA et cache hors ligne.
+- Page de confidentialité et page 404.
+- Vérifications automatiques de la structure, du manifeste, des fichiers requis et de la syntaxe JavaScript.
 
-## Fonctions du prototype
-- Interface disponible en français, anglais, espagnol et portugais.
-- Six paliers de démonstration, six clics par palier.
-- Missions, historique et progression enregistrés localement sur l'appareil.
-- Profil de démonstration limité à un pseudonyme.
-- Aperçu de tableau de bord administratif, sans privilèges réels.
+## Lancer le site
+Ouvrir `index.html` dans un navigateur. Pour l'installation PWA et le mode hors ligne, servir le site en HTTPS (par exemple avec GitHub Pages).
 
-## Important — démonstration uniquement
-Les points et paliers sont entièrement fictifs et sans valeur monétaire. Aucun argent réel n'est gagné, envoyé, échangé ou retirable. Aucun dépôt ni paiement n'est proposé. Le prototype ne contient pas de compte sécurisé, de serveur, de base de données ni de véritable espace administrateur. Les données locales restent dans le navigateur de l'appareil.
+## Publication GitHub Pages
+Le workflow `.github/workflows/pages.yml` prépare et déploie le site automatiquement après activation de GitHub Pages.
+1. Dans GitHub, ouvrir **Settings → Pages**.
+2. Choisir **GitHub Actions** comme source de publication si GitHub le demande.
+3. Vérifier que les permissions Actions autorisent le déploiement Pages.
+4. Consulter l'onglet **Actions** pour suivre le résultat du workflow.
 
-Pour toute évolution future, conserver cette transparence et ne jamais présenter les points comme des gains réels.
+Le dépôt est actuellement privé. GitHub Pages pour un dépôt privé dépend de l'offre du compte. Pour publier publiquement sans abonnement compatible, il faudra rendre le dépôt public manuellement dans **Settings → General → Danger Zone → Change repository visibility**. Cette action n'est pas effectuée automatiquement.
+
+## Confidentialité et limites
+Cette version ne possède aucun compte sécurisé, aucun backend, aucune base de données d'utilisateurs et aucun espace administrateur réel. Le pseudonyme et la progression sont conservés dans le stockage local du navigateur. La version actuelle ne transmet pas ces données à un serveur.
+
+Les points et paliers sont entièrement fictifs, sans valeur monétaire, non échangeables et non retirables. Aucun dépôt, paiement, transfert ou promesse de gain réel n'est proposé. Voir [la politique de confidentialité](./privacy.html).
