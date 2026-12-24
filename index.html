@@ -26,7 +26,14 @@
 <body><div class="shell">
 <header class="top"><div class="brand"><div class="logo">M</div><span>Money<span class="gold">Click</span></span></div><div class="topright"><select class="select" id="lang" aria-label="Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select><button class="btn" id="reset">↻ <span data-i="reset">Réinitialiser</span></button></div></header>
 <div class="notice" data-i="disclaimer">MODE DÉMO : les points et paliers sont entièrement fictifs. Aucun argent réel n'est gagné, envoyé ou retirable. Aucun dépôt ni paiement n'est demandé.</div>
-<section class="hero"><div><div class="eyebrow">A small game. A clear goal.</div><h1 data-i="headline">Chaque clic fait avancer<br><span class="gold">votre progression.</span></h1><p class="sub" data-i="sub">Progressez à travers des paliers virtuels, accomplissez des missions et suivez votre historique.</p></div><div class="pill" data-i="demo">EXPÉRIENCE SIMULÉE</div></section>
+<section class="card" id="cloud-account" style="margin:18px 0">
+<h2>Compte et sauvegarde en ligne</h2>
+<p class="muted">Créez un compte pour synchroniser vos points virtuels, clics et missions. Aucun argent réel ni récompense financière.</p>
+<div id="cloud-auth">
+<div class="formrow"><input class="field" id="cloud-name" maxlength="24" placeholder="Pseudonyme (inscription)"><input class="field" id="cloud-email" type="email" placeholder="E-mail" autocomplete="email"><input class="field" id="cloud-password" type="password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" autocomplete="current-password"></div>
+<div class="formrow" style="margin-top:10px"><button class="btn primary" id="cloud-signup">Créer un compte</button><button class="btn" id="cloud-login">Se connecter</button></div></div>
+<div id="cloud-user" hidden><p id="cloud-welcome"></p><p>Points : <b id="cloud-points">0</b> · Clics : <b id="cloud-clicks">0</b> · Niveau : <b id="cloud-level">1</b>/6</p><div id="cloud-missions"></div><button class="btn" id="cloud-refresh">Actualiser</button> <button class="btn" id="cloud-logout">Déconnexion</button></div>
+<p id="cloud-status" class="muted" role="status">Mode démo disponible sans compte.</p></section>\n<section class="hero"><div><div class="eyebrow">A small game. A clear goal.</div><h1 data-i="headline">Chaque clic fait avancer<br><span class="gold">votre progression.</span></h1><p class="sub" data-i="sub">Progressez à travers des paliers virtuels, accomplissez des missions et suivez votre historique.</p></div><div class="pill" data-i="demo">EXPÉRIENCE SIMULÉE</div></section>
 <nav class="tabs"><button class="tab active" data-tab="play" data-i="tabPlay">Jouer</button><button class="tab" data-tab="profile" data-i="tabProfile">Profil démo</button><button class="tab" data-tab="admin" data-i="tabAdmin">Vue admin démo</button></nav>
 <section class="panel active" id="play"><div class="grid"><main>
 <div class="stats"><div class="stat"><small data-i="points">Points virtuels</small><strong id="points">0</strong></div><div class="stat"><small data-i="clicks">Clics effectués</small><strong id="clicks">0</strong></div><div class="stat"><small data-i="level">Palier actuel</small><strong id="currentLevel">1 / 6</strong></div></div>
@@ -57,4 +64,41 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{doc
 load();applyLang();
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 })();
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+const db=window.supabase.createClient("https://xvciolkwwnkypfgaqceq.supabase.co","sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN");
+const $=id=>document.getElementById(id);let user=null,busy=false;
+const say=x=>$("cloud-status").textContent=x;
+function show(u){user=u;$("cloud-auth").hidden=!!u;$("cloud-user").hidden=!u;if(u)$("cloud-welcome").textContent="Connecté : "+(u.user_metadata?.display_name||u.email);}
+async function refresh(){
+if(!user)return;
+const [s,m,c]=await Promise.all([db.from("player_stats").select("points,total_clicks,level").eq("user_id",user.id).single(),db.from("missions").select("id,title,description,target_clicks,reward_points").eq("active",true).order("target_clicks"),db.from("mission_claims").select("mission_id").eq("user_id",user.id)]);
+if(s.error){say(s.error.message);return;}
+const v=s.data,n=Number(v.total_clicks),p=Number(v.points),lvl=Math.min(6,Math.floor(n/6)+1),prog=n>=36?6:n%6;
+$("cloud-points").textContent=p.toLocaleString();$("cloud-clicks").textContent=n;$("cloud-level").textContent=v.level;
+$("points").textContent=p.toLocaleString();$("clicks").textContent=n;$("currentLevel").textContent=lvl+" / 6";$("levelName").textContent="Palier "+lvl;$("progressText").textContent=prog+" / 6";$("fill").style.width=(prog/6*100)+"%";$("clickBtn").disabled=n>=36;
+$("levels").innerHTML=Array.from({length:6},(_,i)=>'<div class="level '+(i+1===lvl?'active':'')+'"><strong>Palier '+(i+1)+'</strong><small>'+(i+1)*6+' clics</small><div class="muted">'+(n>=(i+1)*6?'✓ Terminé':i+1===lvl?'En cours':'—')+'</div></div>').join("");
+$("adminClicks").textContent=n;$("adminPoints").textContent=p;$("adminLevels").textContent=Math.min(6,Math.floor(n/6));
+const claimed=new Set((c.data||[]).map(x=>x.mission_id));
+$("cloud-missions").innerHTML=(m.data||[]).map(x=>'<div class="mission"><div><p>'+x.title+'</p><small>'+x.description+' · +'+x.reward_points+' points</small></div><button class="btn" data-mission="'+x.id+'" '+(claimed.has(x.id)||n<x.target_clicks?'disabled':'')+'>'+(claimed.has(x.id)?'Réclamée':n>=x.target_clicks?'Réclamer':'En cours')+'</button></div>').join("");
+$("cloud-missions").querySelectorAll("[data-mission]").forEach(btn=>btn.addEventListener("click",async()=>{const r=await db.rpc("claim_mission",{p_mission_id:btn.dataset.mission});if(r.error)say(r.error.message);else{say("Mission validée !");await refresh();}}));
+const ev=await db.from("point_events").select("description,points_delta").eq("user_id",user.id).order("created_at",{ascending:false}).limit(20);
+if(!ev.error)$("history").innerHTML=ev.data.length?ev.data.map(x=>'<div><span>'+x.description+'</span><span>+'+x.points_delta+'</span></div>').join(""):'<p class="muted">Aucune activité.</p>';
+say("Progression synchronisée.");
+}
+async function auth(signup){
+const email=$("cloud-email").value.trim(),password=$("cloud-password").value,name=$("cloud-name").value.trim();
+if(!email||password.length<8){say("Saisissez un e-mail valide et un mot de passe d’au moins 8 caractères.");return;}
+const r=signup?await db.auth.signUp({email,password,options:{data:{display_name:name||"Joueur"}}}):await db.auth.signInWithPassword({email,password});
+if(r.error){say(r.error.message);return;}
+if(signup&&!r.data.session){say("Compte créé. Vérifiez votre e-mail pour confirmer l’adresse, puis connectez-vous.");return;}
+show(r.data.user);await refresh();
+}
+$("cloud-signup").addEventListener("click",()=>auth(true));$("cloud-login").addEventListener("click",()=>auth(false));
+$("cloud-refresh").addEventListener("click",refresh);$("cloud-logout").addEventListener("click",async()=>{await db.auth.signOut();show(null);say("Déconnecté. Le mode démo reste disponible.");});
+$("clickBtn").addEventListener("click",async e=>{if(!user)return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;try{const r=await db.rpc("register_click");if(r.error)throw r.error;if(!r.data.accepted){say("Patientez un instant avant le prochain clic.");return;}await refresh();}catch(x){say("Clic non enregistré : "+x.message);}finally{busy=false;}},true);
+db.auth.getSession().then(({data})=>{show(data.session?.user||null);if(data.session?.user)refresh();});
+db.auth.onAuthStateChange((event,session)=>{show(session?.user||null);if(session?.user)setTimeout(refresh,0);});
+})();
+</script>\n</body></html>
