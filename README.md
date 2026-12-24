@@ -1,30 +1,31 @@
 # MoneyClick
 
-MoneyClick est un prototype web mobile-first de progression ludique, avec une interface noir et or.
+MoneyClick est un jeu web mobile-first de progression, avec une interface noir et or et des points strictement virtuels.
 
 ## Fonctionnalités
 - Interface en français, anglais, espagnol et portugais.
-- Six paliers de démonstration et six clics par palier.
-- Missions, historique et progression sauvegardés localement sur l'appareil.
-- Profil local limité à un pseudonyme facultatif.
-- Aperçu de tableau de bord, sans privilèges administrateur.
-- Icône, manifeste PWA et cache hors ligne.
+- 12 paliers de démonstration, avec 6 clics virtuels par palier.
+- Barème clair : 10 points fictifs par clic.
+- Quatre missions cloud : 6 clics (+15 points), 24 clics (+40), 48 clics (+80) et 72 clics (+120).
+- Historique d'activité, progression locale et profil facultatif.
+- Comptes Supabase avec confirmation d'adresse e-mail et synchronisation de la progression.
+- Limitation anti-clics automatisés et validation des missions côté serveur.
+- Règles RLS : les profils, statistiques et événements privés ne sont lisibles que par leur propriétaire.
+- PWA installable, icône, manifeste et cache hors ligne.
 - Page de confidentialité et page 404.
-- Vérifications automatiques de la structure, du manifeste, des fichiers requis et de la syntaxe JavaScript.
+- Vérifications automatiques de la structure et de la syntaxe JavaScript.
 
 ## Lancer le site
-Ouvrir `index.html` dans un navigateur. Pour l'installation PWA et le mode hors ligne, servir le site en HTTPS (par exemple avec GitHub Pages).
+Ouvrir index.html dans un navigateur. Pour installer la PWA, servir le site en HTTPS.
 
-## Publication GitHub Pages
-Le workflow `.github/workflows/pages.yml` prépare et déploie le site automatiquement après activation de GitHub Pages.
-1. Dans GitHub, ouvrir **Settings → Pages**.
-2. Choisir **GitHub Actions** comme source de publication si GitHub le demande.
-3. Vérifier que les permissions Actions autorisent le déploiement Pages.
-4. Consulter l'onglet **Actions** pour suivre le résultat du workflow.
-
-Le dépôt est actuellement privé. GitHub Pages pour un dépôt privé dépend de l'offre du compte. Pour publier publiquement sans abonnement compatible, il faudra rendre le dépôt public manuellement dans **Settings → General → Danger Zone → Change repository visibility**. Cette action n'est pas effectuée automatiquement.
+## Déploiement
+Le site est déployé sur Vercel : https://moneyclick-six.vercel.app
+Le dépôt GitHub est public : https://github.com/hounonobed-web/money-
 
 ## Confidentialité et limites
-Cette version ne possède aucun compte sécurisé, aucun backend, aucune base de données d'utilisateurs et aucun espace administrateur réel. Le pseudonyme et la progression sont conservés dans le stockage local du navigateur. La version actuelle ne transmet pas ces données à un serveur.
+Les points et paliers sont entièrement fictifs, sans valeur monétaire, non échangeables et non retirables. Aucun dépôt, paiement, transfert ou prix en argent réel n'est proposé.
+Les comptes utilisent Supabase Auth. Les données de progression du compte sont stockées dans Supabase et protégées par des politiques d'accès par utilisateur. Le mode démo local conserve ses données dans le stockage du navigateur.
 
-Les points et paliers sont entièrement fictifs, sans valeur monétaire, non échangeables et non retirables. Aucun dépôt, paiement, transfert ou promesse de gain réel n'est proposé. Voir [la politique de confidentialité](./privacy.html).
+L'envoi des e-mails de confirmation dépend du quota SMTP configuré dans Supabase. Le serveur SMTP intégré a une limite stricte ; un fournisseur SMTP et un domaine d'envoi vérifié seront nécessaires pour une ouverture publique fiable. Ne désactivez pas la confirmation des e-mails pour contourner cette limite.
+
+Voir la politique de confidentialité : ./privacy.html
