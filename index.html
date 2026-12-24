@@ -31,7 +31,7 @@
 <p class="muted">Créez un compte pour synchroniser vos points virtuels, clics et missions. Aucun argent réel ni récompense financière.</p>
 <div id="cloud-auth">
 <div class="formrow"><input class="field" id="cloud-name" maxlength="24" placeholder="Pseudonyme (inscription)"><input class="field" id="cloud-email" type="email" placeholder="E-mail" autocomplete="email"><input class="field" id="cloud-password" type="password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" autocomplete="current-password"></div>
-<div class="formrow" style="margin-top:10px"><button class="btn primary" id="cloud-signup">Créer un compte</button><button class="btn" id="cloud-login">Se connecter</button></div></div>
+<div class="formrow" style="margin-top:10px"><button class="btn primary" id="cloud-signup">Créer un compte</button><button class="btn" id="cloud-login">Se connecter</button><button class="btn" id="cloud-forgot">Mot de passe oublié ?</button></div><div id="cloud-recovery" hidden style="margin-top:12px"><p class="muted">Un lien de réinitialisation sera envoyé à votre adresse e-mail.</p><div class="formrow"><input class="field" id="cloud-new-password" type="password" minlength="8" autocomplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)"><button class="btn primary" id="cloud-update-password">Enregistrer le nouveau mot de passe</button></div></div></div>
 <div id="cloud-user" hidden><p id="cloud-welcome"></p><p>Points : <b id="cloud-points">0</b> · Clics : <b id="cloud-clicks">0</b> · Niveau : <b id="cloud-level">1</b>/6</p><div id="cloud-missions"></div><button class="btn" id="cloud-refresh">Actualiser</button> <button class="btn" id="cloud-logout">Déconnexion</button></div>
 <p id="cloud-status" class="muted" role="status">Mode démo disponible sans compte.</p></section>\n<section class="hero"><div><div class="eyebrow">A small game. A clear goal.</div><h1 data-i="headline">Chaque clic fait avancer<br><span class="gold">votre progression.</span></h1><p class="sub" data-i="sub">Progressez à travers des paliers virtuels, accomplissez des missions et suivez votre historique.</p></div><div class="pill" data-i="demo">EXPÉRIENCE SIMULÉE</div></section>
 <nav class="tabs"><button class="tab active" data-tab="play" data-i="tabPlay">Jouer</button><button class="tab" data-tab="profile" data-i="tabProfile">Profil démo</button><button class="tab" data-tab="admin" data-i="tabAdmin">Vue admin démo</button></nav>
@@ -96,9 +96,27 @@ if(signup&&!r.data.session){say("Compte créé. Vérifiez votre e-mail pour conf
 show(r.data.user);await refresh();
 }
 $("cloud-signup").addEventListener("click",()=>auth(true));$("cloud-login").addEventListener("click",()=>auth(false));
+$("cloud-forgot").addEventListener("click",async()=>{
+ const email=$("cloud-email").value.trim();
+ if(!email){say("Saisissez d’abord votre adresse e-mail.");$("cloud-email").focus();return;}
+ const redirectTo=location.origin+location.pathname+"?mode=reset";
+ const r=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ if(r.error){say("Envoi impossible : "+r.error.message);return;}
+ say("Lien envoyé si cette adresse correspond à un compte. Consultez votre boîte e-mail.");
+});
+$("cloud-update-password").addEventListener("click",async()=>{
+ const password=$("cloud-new-password").value;
+ if(password.length<8){say("Le nouveau mot de passe doit contenir au moins 8 caractères.");return;}
+ const r=await db.auth.updateUser({password});
+ if(r.error){say("Modification impossible : "+r.error.message);return;}
+ $("cloud-recovery").hidden=true;$("cloud-new-password").value="";
+ history.replaceState({},document.title,location.pathname);
+ say("Mot de passe modifié. Vous pouvez vous reconnecter.");
+});
+if(new URLSearchParams(location.search).get("mode")==="reset"){$("cloud-recovery").hidden=false;say("Choisissez votre nouveau mot de passe après avoir ouvert le lien reçu par e-mail.");}
 $("cloud-refresh").addEventListener("click",refresh);$("cloud-logout").addEventListener("click",async()=>{await db.auth.signOut();show(null);say("Déconnecté. Le mode démo reste disponible.");});
 $("clickBtn").addEventListener("click",async e=>{if(!user)return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;try{const r=await db.rpc("register_click");if(r.error)throw r.error;if(!r.data.accepted){say("Patientez un instant avant le prochain clic.");return;}await refresh();}catch(x){say("Clic non enregistré : "+x.message);}finally{busy=false;}},true);
 db.auth.getSession().then(({data})=>{show(data.session?.user||null);if(data.session?.user)refresh();});
-db.auth.onAuthStateChange((event,session)=>{show(session?.user||null);if(session?.user)setTimeout(refresh,0);});
+db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("cloud-recovery").hidden=false;show(null);say("Choisissez un nouveau mot de passe.");return;}show(session?.user||null);if(session?.user)setTimeout(refresh,0);});
 })();
 </script>\n</body></html>
