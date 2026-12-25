@@ -146,9 +146,45 @@ html.light input,html.light textarea{background:#fffaf0;border-color:#e6d9c1}
  #app>[data-page=play] .card.row{flex-wrap:wrap}
 }
 
+
+/* Motion direction: cinematic intro, calm staggered reveals, and responsive micro-interactions. */
+#mc-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#263e5d 0,#14243d 48%,#0d192b 100%);color:#fff;transition:opacity .72s cubic-bezier(.22,.8,.25,1),visibility .72s}
+#mc-intro.is-gone{opacity:0;visibility:hidden;pointer-events:none}
+#mc-intro .mc-intro-inner{display:grid;justify-items:center;gap:15px;transform:translateY(10px);animation:mc-intro-arrive .8s cubic-bezier(.2,.8,.2,1) forwards}
+#mc-intro img{width:68px;height:68px;padding:12px;border-radius:22px;background:#ffffff12;box-shadow:0 0 0 1px #ffffff20,0 18px 50px #0005}
+#mc-intro strong{font-size:20px;letter-spacing:-.6px}
+#mc-intro small{font-size:10px;letter-spacing:2.8px;color:#e4c985;font-weight:800}
+#mc-intro .mc-loader{height:3px;width:116px;border-radius:9px;background:#ffffff20;overflow:hidden;margin-top:5px}
+#mc-intro .mc-loader:after{content:"";display:block;width:45%;height:100%;border-radius:9px;background:linear-gradient(90deg,#c99c49,#f5dda0);animation:mc-loading .9s ease-in-out infinite}
+@keyframes mc-intro-arrive{to{transform:translateY(0)}}
+@keyframes mc-loading{from{transform:translateX(-110%)}to{transform:translateX(245%)}}
+@keyframes mc-rise{from{opacity:0;transform:translate3d(0,22px,0) scale(.985);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes mc-soft-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mc-number-pop{0%{transform:scale(1);text-shadow:none}35%{transform:scale(1.075);text-shadow:0 0 24px #f2d28f75}100%{transform:scale(1);text-shadow:none}}
+@keyframes mc-tap-wave{0%{box-shadow:0 0 0 0 #d8b66d75}100%{box-shadow:0 0 0 18px #d8b66d00}}
+.mc-motion-item{opacity:0;transform:translate3d(0,22px,0) scale(.985);filter:blur(5px);transition:opacity .72s cubic-bezier(.2,.75,.25,1),transform .72s cubic-bezier(.2,.75,.25,1),filter .72s}
+.mc-motion-item.mc-in{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+.mc-motion-item[data-motion-delay="1"]{transition-delay:80ms}.mc-motion-item[data-motion-delay="2"]{transition-delay:150ms}.mc-motion-item[data-motion-delay="3"]{transition-delay:220ms}.mc-motion-item[data-motion-delay="4"]{transition-delay:290ms}
+header.mc-motion-item{transition-duration:.8s}
+#guest h1.mc-motion-item{transition-delay:100ms}#guest>p.mc-motion-item{transition-delay:190ms}#auth.mc-motion-item{transition-delay:260ms}
+#app>nav button{transition:color .25s,background .3s,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+#app>nav button:active{transform:scale(.96)}
+#app .card{transition:box-shadow .35s,border-color .35s,transform .35s}
+#app .card.mc-in:hover{box-shadow:0 14px 38px #20365312}
+#app>[data-page="play"] .balance:after{animation:mc-orbit 16s linear infinite}
+@keyframes mc-orbit{to{transform:rotate(360deg)}}
+#app>[data-page="play"] .tap{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+#app>[data-page="play"] .tap:active:not(:disabled){transform:scale(.975);animation:mc-tap-wave .5s ease-out}
+#points.mc-number-pop{animation:mc-number-pop .55s ease}
+#status:not(:empty){animation:mc-soft-in .35s cubic-bezier(.2,.8,.2,1)}
+.mc-ripple{position:absolute;border-radius:50%;pointer-events:none;background:#fff9;transform:scale(0);animation:mc-ripple .65s ease-out forwards}
+@keyframes mc-ripple{to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#mc-intro,#mc-intro *,.mc-motion-item,#app .card,#app>nav button{animation:none!important;transition:none!important;filter:none!important;transform:none!important} .mc-motion-item{opacity:1!important}}
+
 </style>
 </head>
 <body>
+<div id="mc-intro" aria-label="MoneyClick" role="status"><div class="mc-intro-inner"><img src="./icon.svg" alt=""><strong>MoneyClick</strong><small>PROGRESS · PLAY · LEVEL UP</small><div class="mc-loader"></div></div></div>
 <div class="wrap">
 <header><div class="brand"><img src="./icon.svg" alt="">MoneyClick</div>
 <select id="lang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option></select></header>
@@ -309,5 +345,40 @@ show(session?.user||null);if(session)setTimeout(refresh,0);
 })();
 </script>
 <script src="./plus.js"></script>
+
+<script id="moneyclick-motion">
+(()=> {
+ const intro=document.getElementById("mc-intro");
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const dismiss=()=>{if(intro)intro.classList.add("is-gone");};
+ if(reduced) dismiss(); else window.addEventListener("load",()=>setTimeout(dismiss,620),{once:true});
+ setTimeout(dismiss,1900);
+ const seen=new WeakSet();
+ const reveal=(root=document)=>{
+   const nodes=root.querySelectorAll?root.querySelectorAll("header,.brand,#guest h1,#guest>p,#auth,#recovery,#app .card,#app>nav,#app>[data-page] .tap,footer"): [];
+   nodes.forEach((el,i)=>{
+     if(seen.has(el)||el.closest("#mc-intro"))return;
+     seen.add(el);el.classList.add("mc-motion-item");
+     if(el.classList.contains("card"))el.dataset.motionDelay=String(Math.min(i%5,4));
+     if(!("IntersectionObserver" in window)||reduced){el.classList.add("mc-in");return;}
+     observer.observe(el);
+   });
+ };
+ const observer=("IntersectionObserver" in window)?new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("mc-in");observer.unobserve(entry.target);}});
+ },{threshold:.08,rootMargin:"0px 0px -24px 0px"}):null;
+ reveal();
+ const mutation=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)reveal(n);})));
+ mutation.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener("click",e=>{
+   const tab=e.target.closest("[data-tab]");
+   if(tab){setTimeout(()=>{const active=document.querySelector('[data-page="'+tab.dataset.tab+'"]');if(active){active.querySelectorAll(".card,.tap").forEach((el,i)=>{el.classList.remove("mc-in");el.style.transitionDelay=(Math.min(i,5)*55)+"ms";requestAnimationFrame(()=>el.classList.add("mc-in"));});}},30);}
+   const tap=e.target.closest("#tap");
+   if(tap&&!tap.disabled&&!reduced){const rect=tap.getBoundingClientRect(),size=Math.max(rect.width,rect.height),r=document.createElement("span");r.className="mc-ripple";r.style.width=r.style.height=size+"px";r.style.left=(e.clientX-rect.left-size/2)+"px";r.style.top=(e.clientY-rect.top-size/2)+"px";tap.append(r);setTimeout(()=>r.remove(),700);}
+ },true);
+ const points=document.getElementById("points");
+ if(points&&"MutationObserver" in window)new MutationObserver(()=>{points.classList.remove("mc-number-pop");void points.offsetWidth;points.classList.add("mc-number-pop");}).observe(points,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body>
 </html>
