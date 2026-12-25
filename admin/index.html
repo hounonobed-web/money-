@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d33">
+<meta name="description" content="Console privée d'administration MoneyClick.">
+<title>MoneyClick Admin — Console de gestion</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#111f33;--panel2:#172840;--line:#263951;--text:#edf3fb;--muted:#91a2b8;--gold:#e4bd70;--green:#42bd8c;--red:#e47d83;--blue:#80b7ef;--shadow:0 22px 60px #0003}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#203957 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:#1a2b42;color:var(--text);font-weight:750;transition:.2s}button:hover:not(:disabled){transform:translateY(-1px);border-color:#60738e}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;background:#0d1929;color:var(--text);padding:11px 13px;outline:none}input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e4bd7020}textarea{resize:vertical;min-height:90px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.muted{color:var(--muted)}.small{font-size:12px}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+#login-screen{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(440px,100%);background:linear-gradient(145deg,#172941,#101c2d);border:1px solid #30445f;border-radius:24px;padding:32px;box-shadow:var(--shadow)}
+.brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#f0d28d,#bd9144);display:grid;place-items:center;color:#19243a;font-size:22px;font-weight:950;box-shadow:0 9px 24px #d2aa5b30}
+.login-card h1{font-size:27px;letter-spacing:-.8px;margin:22px 0 4px}.login-card p{color:var(--muted);margin:0 0 24px}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:12px;color:#b8c5d6;font-weight:750}
+.primary{background:linear-gradient(135deg,#f0d18a,#c79b4d);color:#211a0d;border:0;box-shadow:0 8px 22px #c49a4b28}.full{width:100%;min-height:48px}
+#login-error{min-height:22px;color:#ff9da3;margin-top:12px}
+#console{display:none;min-height:100dvh}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100dvh}
+aside{position:sticky;top:0;height:100dvh;padding:22px 16px;background:#0c1727eF;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.brand .brand-mark{width:40px;height:40px;font-size:18px}.brand b{display:block;font-size:16px;letter-spacing:-.3px}.brand span{display:block;font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:800}
+.nav-label{font-size:10px;letter-spacing:1.6px;color:#73869f;font-weight:900;padding:0 12px;margin:4px 0}
+nav{display:grid;gap:5px}nav button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:transparent;border-color:transparent;color:#9eafc4;min-height:46px;font-weight:700}nav button .ico{width:22px;text-align:center;font-size:16px}nav button.active{background:linear-gradient(90deg,#d5ad6224,#d5ad620b);border-color:#6a5738;color:#f2d59c}
+.aside-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 7px 0}.admin-email{font-size:12px;color:#b9c6d5;overflow-wrap:anywhere;margin:0 0 12px}
+main{min-width:0;padding:30px clamp(18px,4vw,48px) 56px;max-width:1500px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:900}.topbar h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1px;margin:4px 0 0}.top-actions{display:flex;align-items:center;gap:10px}.live-pill{border:1px solid #275d4d;background:#12382e;color:#75d8ae;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:850}
+.view{display:none;animation:rise .35s ease both}.view.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:linear-gradient(145deg,#172940,#111e30);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0;box-shadow:0 10px 30px #00000012}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:750}.stat-icon{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:#e4bd7018;color:var(--gold)}.stat strong{display:block;font-size:29px;letter-spacing:-1px;margin-top:11px;font-variant-numeric:tabular-nums}.stat small{color:var(--muted)}
+.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{background:linear-gradient(145deg,#14243a,#101d30);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:15px;margin:0;letter-spacing:-.2px}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th{text-align:left;color:#8498b1;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;padding:12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #23354a;font-size:12px;vertical-align:middle}tr:last-child td{border-bottom:0}.person{font-weight:800;color:#e8eff8}.subline{font-size:10px;color:var(--muted);margin-top:2px}
+.chip{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:850;white-space:nowrap}.chip.pending{background:#463719;color:#f2cf83}.chip.approved{background:#153e32;color:#80d8b0}.chip.rejected{background:#48252c;color:#f1a0a5}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.btn-sm{min-height:32px;padding:0 10px;font-size:11px}.approve{background:#174735;border-color:#286c52;color:#91e0bd}.reject{background:#48272d;border-color:#75424a;color:#ffb1b4}.ghost{background:transparent}.searchbar{display:flex;gap:10px;align-items:center;margin-bottom:16px}.searchbar input{max-width:420px}
+.empty{padding:35px 14px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:#dce6f2;font-size:14px;margin-bottom:5px}
+.queue-item,.message-item,.log-item{border-top:1px solid #25374c;padding:14px 0}.queue-item:first-child,.message-item:first-child,.log-item:first-child{border-top:0}.queue-meta{font-size:11px;color:var(--muted);margin:3px 0 10px}.queue-item .actions{margin-top:10px}
+textarea.note{min-height:58px;font-size:12px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#203650;border:1px solid #45617f;color:#fff;border-radius:12px;padding:12px 16px;z-index:30;box-shadow:var(--shadow);transition:.25s;max-width:calc(100% - 30px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+.kyc-placeholder{border:1px dashed #536783;border-radius:15px;padding:25px;background:#101c2d}.kyc-placeholder .lock{font-size:28px;color:var(--gold);margin-bottom:8px}
+#mobile-menu{display:none}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}.shell{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:700px){.shell{display:block}aside{position:fixed;z-index:20;left:0;top:0;width:min(290px,86vw);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--shadow)}aside.open{transform:translateX(0)}#mobile-menu{display:inline-flex}main{padding:20px 14px 40px}.topbar{align-items:flex-start}.top-actions{gap:6px}.live-pill{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:24px}.panel{padding:15px}.topbar h1{font-size:25px}}
+@media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}.topbar{gap:8px}.top-actions button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="login-screen">
+ <form class="login-card" id="login-form">
+  <div class="brand-mark">M</div>
+  <div class="eyebrow" style="margin-top:22px">ESPACE SÉCURISÉ · KLEIN GAMES</div>
+  <h1>MoneyClick Admin</h1>
+  <p>Console privée de gestion. Connectez-vous avec un compte administrateur autorisé.</p>
+  <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required placeholder="admin@exemple.com"></div>
+  <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div>
+  <button class="primary full" id="login-submit" type="submit">Accéder à la console</button>
+  <div id="login-error" role="status" aria-live="polite"></div>
+  <div class="small muted">L'accès est contrôlé par les rôles sécurisés Supabase. Un compte utilisateur ordinaire ne peut pas ouvrir cette console.</div>
+ </form>
+</section>
+<section id="console">
+ <div class="shell">
+  <aside id="sidebar">
+   <div class="brand"><div class="brand-mark">M</div><div><b>MoneyClick</b><span>ADMIN CONSOLE</span></div></div>
+   <div><div class="nav-label">GESTION</div><nav>
+    <button class="active" data-view="overview"><span class="ico">◫</span>Vue générale</button>
+    <button data-view="approvals"><span class="ico">✓</span>Comptes à valider <span class="chip pending" id="pending-badge">0</span></button>
+    <button data-view="users"><span class="ico">♙</span>Utilisateurs</button>
+    <button data-view="messages"><span class="ico">✉</span>Messages</button>
+    <button data-view="announcements"><span class="ico">◉</span>Annonces</button>
+   </nav></div>
+   <div><div class="nav-label">CONTRÔLE</div><nav>
+    <button data-view="identity"><span class="ico">▣</span>Identité & KYC</button>
+    <button data-view="audit"><span class="ico">≡</span>Journal d'audit</button>
+   </nav></div>
+   <div class="aside-bottom"><div class="admin-email" id="admin-email"></div><button class="ghost full" id="logout">↪ Déconnexion</button></div>
+  </aside>
+  <main>
+   <header class="topbar">
+    <div class="row-wrap"><button id="mobile-menu" class="ghost" type="button">☰</button><div><div class="eyebrow">MONE YCLICK · BACK OFFICE</div><h1 id="page-title">Vue générale</h1></div></div>
+    <div class="top-actions"><span class="live-pill">● SESSION SÉCURISÉE</span><button class="ghost" id="refresh">↻ Actualiser</button></div>
+   </header>
+   <section class="view active" id="view-overview">
+    <div class="stats">
+     <article class="stat"><div class="stat-top">Comptes inscrits <span class="stat-icon">♙</span></div><strong id="s-total">—</strong><small id="s-new">Nouveaux sur 7 jours</small></article>
+     <article class="stat"><div class="stat-top">En attente <span class="stat-icon">◷</span></div><strong class="gold" id="s-pending">—</strong><small>Demandent une décision</small></article>
+     <article class="stat"><div class="stat-top">Comptes approuvés <span class="stat-icon">✓</span></div><strong class="green" id="s-approved">—</strong><small>Accès autorisé</small></article>
+     <article class="stat"><div class="stat-top">Comptes refusés <span class="stat-icon">×</span></div><strong class="red" id="s-rejected">—</strong><small>Décision enregistrée</small></article>
+    </div>
+    <div class="grid-two">
+     <section class="panel"><div class="panel-head"><div><h2>Dernières inscriptions en attente</h2><div class="panel-sub">Traitement des demandes de compte</div></div><button class="btn-sm ghost" data-go="approvals">Tout voir →</button></div><div id="overview-queue"></div></section>
+     <section class="panel"><div class="panel-head"><div><h2>Activité de la plateforme</h2><div class="panel-sub">Indicateurs globaux</div></div></div><div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="muted">Points virtuels distribués</span><b id="s-points">—</b></div><div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="muted">Clics enregistrés</span><b id="s-clicks">—</b></div><div class="row" style="padding:12px 0"><span class="muted">Messages reçus</span><b id="s-messages">—</b></div></section>
+    </div>
+    <section class="panel"><div class="panel-head"><div><h2>Journal récent</h2><div class="panel-sub">Actions administratives tracées</div></div><button class="btn-sm ghost" data-go="audit">Ouvrir le journal →</button></div><div id="overview-logs"></div></section>
+   </section>
+   <section class="view" id="view-approvals"><section class="panel"><div class="panel-head"><div><h2>Comptes en attente de validation</h2><div class="panel-sub">Vérifiez les informations de profil avant de prendre une décision.</div></div><span class="chip pending" id="queue-count">0 dossier</span></div><div id="approval-list"></div></section></section>
+   <section class="view" id="view-users"><section class="panel"><div class="panel-head"><div><h2>Répertoire des utilisateurs</h2><div class="panel-sub">Recherche par e-mail, nom, prénom ou pseudonyme.</div></div></div><div class="searchbar"><input id="user-search" type="search" placeholder="Rechercher un utilisateur…"><button id="search-btn" class="primary">Rechercher</button></div><div id="user-results"></div></section></section>
+   <section class="view" id="view-messages"><section class="panel"><div class="panel-head"><div><h2>Messages reçus</h2><div class="panel-sub">Messages envoyés depuis l'espace utilisateur.</div></div></div><div id="message-list"></div></section></section>
+   <section class="view" id="view-announcements"><section class="panel"><div class="panel-head"><div><h2>Publier une annonce</h2><div class="panel-sub">L'annonce sera visible dans l'espace MoneyClick public.</div></div></div><label class="small muted" for="announcement">Message (300 caractères maximum)</label><textarea id="announcement" maxlength="300" placeholder="Écrivez une information utile aux joueurs…"></textarea><div class="row" style="margin-top:12px"><span class="small muted" id="announcement-length">0 / 300</span><button id="publish" class="primary">Publier l'annonce</button></div></section></section>
+   <section class="view" id="view-identity"><section class="panel"><div class="panel-head"><div><h2>Vérification d'identité</h2><div class="panel-sub">Préparation du futur parcours de vérification.</div></div><span class="chip pending">Phase de préparation</span></div><div class="kyc-placeholder"><div class="lock">▣</div><h2>Module KYC non activé</h2><p class="muted">Aucun document d'identité n'est collecté par cette version. Le module sera activé après définition des données strictement nécessaires, des règles de conservation et des contrôles d'accès.</p><ul class="muted small"><li>Stockage privé et accès temporaire aux pièces.</li><li>Accès réservé aux administrateurs habilités.</li><li>Historique des consultations et décisions.</li><li>Procédure de correction, suppression et conservation limitée.</li></ul><p class="small gold">Ne demandez pas aux utilisateurs d'envoyer leurs pièces par e-mail ou messagerie.</p></div></section></section>
+   <section class="view" id="view-audit"><section class="panel"><div class="panel-head"><div><h2>Journal d'audit</h2><div class="panel-sub">Historique des actions effectuées dans la console.</div></div></div><div id="audit-list"></div></section></section>
+  </main>
+ </div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+"use strict";
+const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
+const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null,toastTimer=null;
+const titles={overview:"Vue générale",approvals:"Comptes à valider",users:"Utilisateurs",messages:"Messages reçus",announcements:"Annonces",identity:"Identité & KYC",audit:"Journal d'audit"};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=v=>v?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v)):"—";
+const num=v=>Number(v||0).toLocaleString("fr-FR");
+function toast(msg){clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3500);}
+function fail(e){toast(e?.message||"Une erreur est survenue.");}
+async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("page-title").textContent=titles[name]||"Console";$("sidebar").classList.remove("open");if(name==="approvals")loadApprovals();if(name==="users")searchUsers();if(name==="messages")loadMessages();if(name==="audit")loadLogs();}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
+$("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");
+async function authorize(user){
+ if(!user){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";return false;}
+ const {data,error}=await db.auth.getUser();if(error)throw error;
+ const verified=data.user;
+ if(!verified||verified.app_metadata?.moneyclick_role!=="admin"){
+   currentUser=null;$("login-error").textContent="Accès refusé : ce compte n'a pas le rôle administrateur.";
+   $("console").style.display="none";$("login-screen").style.display="grid";
+   await db.auth.signOut();return false;
+ }
+ currentUser=verified;$("admin-email").textContent=verified.email||"Administrateur";
+ $("login-screen").style.display="none";$("console").style.display="block";
+ await loadAll();return true;
+}
+$("login-form").onsubmit=async e=>{e.preventDefault();$("login-submit").disabled=true;$("login-error").textContent="";
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await authorize(data.user);}
+ catch(err){$("login-error").textContent=err.message||"Connexion impossible.";}
+ finally{$("login-submit").disabled=false;}};
+$("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";};
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";}});
+async function loadOverview(){
+ const s=await rpc("admin_overview");
+ $("s-total").textContent=num(s.users_total);$("s-pending").textContent=num(s.users_pending);$("s-approved").textContent=num(s.users_approved);$("s-rejected").textContent=num(s.users_rejected);
+ $("s-points").textContent=num(s.points_total);$("s-clicks").textContent=num(s.clicks_total);$("s-messages").textContent=num(s.messages_total);$("s-new").textContent=num(s.new_users_7d)+" nouveaux sur 7 jours";
+ $("pending-badge").textContent=num(s.users_pending);
+ const [pending,logs]=await Promise.all([rpc("list_pending_players"),rpc("admin_recent_logs")]);
+ $("overview-queue").innerHTML=pending.length?pending.slice(0,5).map(p=>queueCard(p)).join(""):'<div class="empty"><b>Aucun dossier en attente</b>La file de validation est à jour.</div>';
+ $("overview-logs").innerHTML=logs.length?logs.slice(0,5).map(logCard).join(""):'<div class="empty">Aucune action administrative enregistrée.</div>';
+}
+function queueCard(p){return '<article class="queue-item"><div class="row"><b>'+esc((p.first_name||"")+" "+(p.last_name||""))+'</b><span class="chip pending">En attente</span></div><div class="queue-meta">'+esc(p.email)+' · Inscription '+date(p.created_at)+'</div><div class="actions"><button class="btn-sm approve" data-approve="'+esc(p.user_id)+'">✓ Approuver</button><button class="btn-sm reject" data-reject="'+esc(p.user_id)+'">Refuser</button></div></article>';}
+async function loadApprovals(){try{const rows=await rpc("list_pending_players");$("queue-count").textContent=rows.length+" dossier(s)";$("pending-badge").textContent=rows.length;$("approval-list").innerHTML=rows.length?rows.map(queueCard).join(""):'<div class="empty"><b>Tout est à jour</b>Aucun compte n'attend une validation.</div>';}catch(e){fail(e);}}
+async function setApproval(id,status){const note=prompt(status==="approved"?"Note interne (facultative) :":"Motif du refus (facultatif) :")||"";try{await rpc("admin_set_approval",{p_user_id:id,p_status:status,p_note:note});toast(status==="approved"?"Compte approuvé.":"Décision enregistrée.");await loadAll();if($("view-approvals").classList.contains("active"))await loadApprovals();}catch(e){fail(e);}}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(a)setApproval(a.dataset.approve,"approved");if(r)setApproval(r.dataset.reject,"rejected");});
+async function searchUsers(){try{const rows=await rpc("admin_search_users",{p_query:$("user-search").value.trim()});$("user-results").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Statut</th><th>Points</th><th>Clics</th><th>Inscription</th><th>Action</th></tr></thead><tbody>'+rows.map(u=>'<tr><td><div class="person">'+esc((u.first_name||"")+" "+(u.last_name||""))+'</div><div class="subline">'+esc(u.email)+'</div><div class="subline">'+esc(u.nickname||u.display_name||"")+'</div></td><td><span class="chip '+esc(u.approval_status)+'">'+esc(u.approval_status)+'</span></td><td>'+num(u.points)+'</td><td>'+num(u.total_clicks)+'</td><td>'+date(u.created_at)+'</td><td><div class="actions">'+(u.approval_status!=="approved"?'<button class="btn-sm approve" data-approve="'+esc(u.user_id)+'">Approuver</button>':'')+(u.approval_status!=="rejected"?'<button class="btn-sm reject" data-reject="'+esc(u.user_id)+'">Refuser</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Aucun utilisateur correspondant.</div>';}catch(e){fail(e);}}
+$("search-btn").onclick=searchUsers;$("user-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchUsers();});
+async function loadMessages(){try{const rows=await rpc("admin_list_messages");$("message-list").innerHTML=rows.length?rows.map(m=>'<article class="message-item"><div class="row"><b>'+esc(m.email||"Compte supprimé")+'</b><span class="small muted">'+date(m.created_at)+'</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0">'+esc(m.body)+'</p></article>').join(""):'<div class="empty">Aucun message reçu.</div>';}catch(e){fail(e);}}
+$("announcement").addEventListener("input",()=>$("announcement-length").textContent=$("announcement").value.length+" / 300");
+$("publish").onclick=async()=>{const body=$("announcement").value.trim();if(!body)return toast("Écrivez une annonce avant de publier.");$("publish").disabled=true;try{await rpc("admin_publish_announcement",{p_body:body});$("announcement").value="";$("announcement-length").textContent="0 / 300";toast("Annonce publiée sur MoneyClick.");await loadAll();}catch(e){fail(e);}finally{$("publish").disabled=false;}};
+function logCard(l){return '<article class="log-item"><div class="row"><b>'+esc(l.action)+'</b><span class="small muted">'+date(l.created_at)+'</span></div><div class="subline">'+esc(l.admin_email||"Administrateur")+(l.target_user_id?" · utilisateur "+esc(l.target_user_id.slice(0,8)):"")+'</div>'+(l.details&&Object.keys(l.details).length?'<div class="subline">'+esc(JSON.stringify(l.details))+'</div>':'')+'</article>';}
+async function loadLogs(){try{const rows=await rpc("admin_recent_logs");$("audit-list").innerHTML=rows.length?rows.map(logCard).join(""):'<div class="empty">Aucune action enregistrée.</div>';}catch(e){fail(e);}}
+async function loadAll(){if(!currentUser)return;try{await loadOverview();}catch(e){fail(e);}}
+$("refresh").onclick=async()=>{await loadAll();toast("Données actualisées.");};
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session)await authorize(session.user);}catch(e){$("login-error").textContent=e.message||"Impossible de vérifier la session.";}})();
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body>
+</html>
