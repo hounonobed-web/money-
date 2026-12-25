@@ -20,7 +20,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#f0d28d,#bd9144);display:grid;place-items:center;color:#19243a;font-size:22px;font-weight:950;box-shadow:0 9px 24px #d2aa5b30}
 .login-card h1{font-size:27px;letter-spacing:-.8px;margin:22px 0 4px}.login-card p{color:var(--muted);margin:0 0 24px}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:12px;color:#b8c5d6;font-weight:750}
 .primary{background:linear-gradient(135deg,#f0d18a,#c79b4d);color:#211a0d;border:0;box-shadow:0 8px 22px #c49a4b28}.full{width:100%;min-height:48px}
-#login-error{min-height:22px;color:#ff9da3;margin-top:12px}
+#login-error{min-height:22px;color:#ffb1b4;margin-top:12px;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;font-weight:700}#login-error:not(:empty){padding:11px 12px;border:1px solid #75424a;background:#48272d66;border-radius:10px}#login-error:empty{border:0}
 #console{display:none;min-height:100dvh}
 .shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100dvh}
 aside{position:sticky;top:0;height:100dvh;padding:22px 16px;background:#0c1727eF;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px;backdrop-filter:blur(18px)}
@@ -59,7 +59,7 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
   <p>Console privée de gestion. Connectez-vous avec un compte administrateur autorisé.</p>
   <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required placeholder="admin@exemple.com"></div>
   <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div>
-  <button class="primary full" id="login-submit" type="submit">Accéder à la console</button>
+  <button class="primary full" id="login-submit" type="submit" disabled>Initialisation sécurisée…</button>
   <div id="login-error" role="status" aria-live="polite"></div>
   <div class="small muted">L'accès est contrôlé par les rôles sécurisés Supabase. Un compte utilisateur ordinaire ne peut pas ouvrir cette console.</div>
  </form>
@@ -131,7 +131,7 @@ const loadSupabase=()=>new Promise((resolve,reject)=>{
 loadSupabase().then(()=>{
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
 const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});\n$("login-submit").disabled=false;$("login-submit").textContent="Accéder à la console";
 let currentUser=null,toastTimer=null,lastUserRows=[];
 const titles={overview:"Vue générale",approvals:"Comptes à valider",users:"Utilisateurs",messages:"Messages reçus",announcements:"Annonces",identity:"Identité & KYC",audit:"Journal d'audit"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -166,7 +166,7 @@ $("login-form").onsubmit=async e=>{
   await authorize(verified.user||data.user);
  }catch(err){
   const message=err?.message||"Connexion impossible.";
-  $("login-error").textContent=/invalid login credentials/i.test(message)?"E-mail ou mot de passe incorrect. Vérifie les identifiants du compte administrateur.":message;
+  $("login-error").textContent=/invalid login credentials/i.test(message)?"Connexion refusée : e-mail ou mot de passe incorrect.":/email not confirmed/i.test(message)?"Connexion refusée : l’adresse e-mail n’est pas encore confirmée.":/too many requests/i.test(message)?"Trop de tentatives. Patiente un moment avant de réessayer.":"Connexion impossible : "+message;
  }finally{$("login-submit").disabled=false;}
 };
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";};
@@ -228,7 +228,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("l
 }).catch(err=>{
  const message=err?.message||"Erreur de démarrage du portail.";
  const errorBox=$("login-error");
- if(errorBox)errorBox.textContent=message;
+ if(errorBox)errorBox.textContent="Le portail n’a pas pu démarrer : "+message+" Recharge la page et vérifie ta connexion Internet.";
  const submit=$("login-submit");
  if(submit)submit.disabled=true;
 });
