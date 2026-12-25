@@ -57,7 +57,7 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
   <h1>MoneyClick Admin</h1>
   <p>Console privée de gestion. Connectez-vous avec un compte administrateur autorisé.</p>
   <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required placeholder="admin@exemple.com"></div>
-  <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div>
+  <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div>
   <button class="primary full" id="login-submit" type="submit">Accéder à la console</button>
   <div id="login-error" role="status" aria-live="polite"></div>
   <div class="small muted">L'accès est contrôlé par les rôles sécurisés Supabase. Un compte utilisateur ordinaire ne peut pas ouvrir cette console.</div>
@@ -130,6 +130,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");
 async function authorize(user){
  if(!user){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";return false;}
+ const refreshed=await db.auth.refreshSession();if(refreshed.error)throw refreshed.error;
  const {data,error}=await db.auth.getUser();if(error)throw error;
  const verified=data.user;
  if(!verified||verified.app_metadata?.moneyclick_role!=="admin"){
