@@ -8,6 +8,7 @@ MoneyClick est un jeu web mobile-first de progression, avec une interface noir e
 - Barème clair : 10 points fictifs par clic, plus 25 points tous les 25 clics.
 - Quatre missions cloud : 25 clics (+15 points), 50 clics (+40), 100 clics (+80) et 300 clics (+120).
 - Historique d'activité.
+- Classement, séries de jours consécutifs, badges et parrainage (+50 points à la validation du filleul).
 - Comptes Supabase avec confirmation d'adresse e-mail et synchronisation de la progression.
 - Limitation anti-clics automatisés et validation des missions côté serveur.
 - Règles RLS : les profils, statistiques et événements privés ne sont lisibles que par leur propriétaire.
