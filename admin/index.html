@@ -108,13 +108,27 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
  </div>
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
 "use strict";
+const $=id=>document.getElementById(id);
+const loadSupabase=()=>new Promise((resolve,reject)=>{
+ if(window.supabase?.createClient){resolve();return;}
+ const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+ let index=0;
+ const attempt=()=>{
+  if(window.supabase?.createClient){resolve();return;}
+  if(index>=sources.length){reject(new Error("La bibliothèque de connexion ne se charge pas. Vérifie ta connexion Internet ou réessaie dans Chrome."));return;}
+  const script=document.createElement("script");script.src=sources[index++];script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve():attempt();
+  script.onerror=attempt;
+  document.head.appendChild(script);
+ };
+ attempt();
+});
+loadSupabase().then(()=>{
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
 const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
-const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null,toastTimer=null;
 const titles={overview:"Vue générale",approvals:"Comptes à valider",users:"Utilisateurs",messages:"Messages reçus",announcements:"Annonces",identity:"Identité & KYC",audit:"Journal d'audit"};
@@ -172,6 +186,13 @@ async function loadAll(){if(!currentUser)return;try{await loadOverview();}catch(
 $("refresh").onclick=async()=>{await loadAll();toast("Données actualisées.");};
 (async()=>{try{const {data:{session}}=await db.auth.getSession();if(session)await authorize(session.user);}catch(e){$("login-error").textContent=e.message||"Impossible de vérifier la session.";}})();
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}).catch(err=>{
+ const message=err?.message||"Erreur de démarrage du portail.";
+ const errorBox=$("login-error");
+ if(errorBox)errorBox.textContent=message;
+ const submit=$("login-submit");
+ if(submit)submit.disabled=true;
+});
 })();
 </script>
 </body>
