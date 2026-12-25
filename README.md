@@ -4,9 +4,9 @@ MoneyClick est un jeu web mobile-first de progression, avec une interface noir e
 
 ## Fonctionnalités
 - Interface en français, anglais, espagnol et portugais.
-- 12 paliers de démonstration, avec 6 clics virtuels par palier.
-- Barème clair : 10 points fictifs par clic.
-- Quatre missions cloud : 6 clics (+15 points), 24 clics (+40), 48 clics (+80) et 72 clics (+120).
+- 12 paliers de démonstration, avec 25 clics virtuels par palier.
+- Barème clair : 10 points fictifs par clic, plus 25 points tous les 25 clics.
+- Quatre missions cloud : 25 clics (+15 points), 50 clics (+40), 100 clics (+80) et 300 clics (+120).
 - Historique d'activité, progression locale et profil facultatif.
 - Comptes Supabase avec confirmation d'adresse e-mail et synchronisation de la progression.
 - Limitation anti-clics automatisés et validation des missions côté serveur.
