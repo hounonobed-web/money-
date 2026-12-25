@@ -7,7 +7,7 @@ MoneyClick est un jeu web mobile-first de progression, avec une interface noir e
 - 12 paliers de démonstration, avec 25 clics virtuels par palier.
 - Barème clair : 10 points fictifs par clic, plus 25 points tous les 25 clics.
 - Quatre missions cloud : 25 clics (+15 points), 50 clics (+40), 100 clics (+80) et 300 clics (+120).
-- Historique d'activité, progression locale et profil facultatif.
+- Historique d'activité.
 - Comptes Supabase avec confirmation d'adresse e-mail et synchronisation de la progression.
 - Limitation anti-clics automatisés et validation des missions côté serveur.
 - Règles RLS : les profils, statistiques et événements privés ne sont lisibles que par leur propriétaire.
@@ -24,7 +24,7 @@ Le dépôt GitHub est public : https://github.com/hounonobed-web/money-
 
 ## Confidentialité et limites
 Les points et paliers sont entièrement fictifs, sans valeur monétaire, non échangeables et non retirables. Aucun dépôt, paiement, transfert ou prix en argent réel n'est proposé.
-Les comptes utilisent Supabase Auth. Les données de progression du compte sont stockées dans Supabase et protégées par des politiques d'accès par utilisateur. Le mode démo local conserve ses données dans le stockage du navigateur.
+Les comptes utilisent Supabase Auth. Les données de progression du compte sont stockées dans Supabase et protégées par des politiques d'accès par utilisateur. Un compte est nécessaire pour jouer.
 
 L'envoi des e-mails de confirmation dépend du quota SMTP configuré dans Supabase. Le serveur SMTP intégré a une limite stricte ; un fournisseur SMTP et un domaine d'envoi vérifié seront nécessaires pour une ouverture publique fiable. Ne désactivez pas la confirmation des e-mails pour contourner cette limite.
 
