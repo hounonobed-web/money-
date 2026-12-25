@@ -46,6 +46,8 @@ nav button{flex:1;max-width:140px;background:none;border:0;color:var(--muted);fo
 #status{position:fixed;left:16px;right:16px;bottom:86px;margin:auto;max-width:520px;background:#202a40;border:1px solid #3a4a6a;border-radius:12px;padding:11px 14px;text-align:center;z-index:2}
 #status:empty{display:none}
 footer{text-align:center;padding-top:10px}footer a{color:var(--gold)}
+textarea{width:100%;background:#0c1220;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:inherit}label.row{padding:8px 0}label.row input{width:22px;min-height:22px;margin:0}summary{cursor:pointer;font-weight:700}.danger{color:var(--bad)}.row .primary{width:auto}
+:root.light{color-scheme:light;--bg:#f4f5f8;--card:#fff;--line:#d9dee8;--text:#131a28;--muted:#566178;--gold:#8a6212;--ok:#1e7d55;--bad:#b3261e}.light button:not(.primary):not(.tap),.light input,.light textarea,.light select,.light nav,.light #status{background:#fff}.light .bar{background:#e3e7ef}.big body{zoom:1.15}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -118,6 +120,7 @@ all("[data-ph]").forEach(e=>{e.placeholder=t(e.dataset.ph);e.setAttribute("aria-
 $("names").hidden=!signup;$("forgot").hidden=signup;
 $("auth-title").textContent=$("submit").textContent=t(signup?"signup":"login");
 $("switch").textContent=t(signup?"toLogin":"toSignup");
+dispatchEvent(new Event("mc:labels"));
 }
 $("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("moneyclick-lang",lang);}catch{}labels();refresh();};
 function page(id){all("[data-page]").forEach(p=>p.hidden=p.dataset.page!==id);all("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));}
@@ -152,6 +155,7 @@ $("missions").innerHTML=m.data.map(x=>'<div class="item row"><div><b>'+esc(x.tar
 $("levels").innerHTML=Array.from({length:12},(_,i)=>'<div class="'+(n>=(i+1)*25?"done":i+1===level?"now":"")+'">'+(i+1)+"</div>").join("");
 $("history").innerHTML=ev.data.map(x=>'<div class="item row small"><span>'+esc(x.description)+"</span><b>+"+esc(x.points_delta)+"</b></div>").join("")||'<p class="muted">'+t("empty")+"</p>";
 await extras(ok,n);
+dispatchEvent(new CustomEvent("mc:refresh",{detail:{ok,level,points:s.data.points}}));
 }
 async function extras(ok,n){
 const id=user.id,g=await rpc("get_my_progress").catch(fail);if(!g||user?.id!==id)return;
@@ -163,7 +167,7 @@ $("board").innerHTML=rows.map(r=>'<div class="item row'+(r.is_me?" me":"")+'"><s
 }
 async function rpc(name,args){const r=await db.rpc(name,args);if(r.error)throw r.error;return r.data;}
 async function once(work){if(busy)return;busy=true;try{await work();}catch(e){fail(e);}finally{busy=false;}}
-$("tap").onclick=()=>once(async()=>{const r=await rpc("register_click");if(!r.accepted)say(t(r.reason==="completed"?"done":"slow"));else navigator.vibrate?.(15);await refresh();});
+$("tap").onclick=()=>once(async()=>{const r=await rpc("register_click");if(!r.accepted)say(t(r.reason==="completed"?"done":"slow"));else await refresh();});
 $("daily").onclick=()=>once(async()=>{await rpc("claim_daily_bonus");await refresh();});
 $("missions").onclick=e=>{const b=e.target.closest("[data-mission]");if(b)once(async()=>{await rpc("claim_mission",{p_mission_id:b.dataset.mission});await refresh();});};
 
@@ -194,6 +198,7 @@ const r=await db.auth.updateUser({password});if(r.error)throw r.error;history.re
 const {data}=await db.auth.getSession();user=null;show(data.session?.user||null);await refresh();});};
 
 labels();
+window.MC={db:()=>db,user:()=>user,lang:()=>lang,say,once,refresh,esc};
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 if(!window.supabase){$("status").textContent=t("error")+"Supabase";return;}
 db=window.supabase.createClient("https://xvciolkwwnkypfgaqceq.supabase.co","sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN");
@@ -206,5 +211,6 @@ show(session?.user||null);if(session)setTimeout(refresh,0);
 });
 })();
 </script>
+<script src="./plus.js"></script>
 </body>
 </html>

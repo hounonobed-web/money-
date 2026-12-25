@@ -16,6 +16,9 @@ MoneyClick est un jeu web mobile-first de progression, avec une interface noir e
 - Page de confidentialité et page 404.
 - Vérifications automatiques de la structure et de la syntaxe JavaScript.
 
+- Missions du jour et de la semaine, classements par période, profil, mode clair, export et suppression de compte.
+- Administration : statistiques, recherche, suspension, annonces, messages et journal.
+
 ## Lancer le site
 Ouvrir index.html dans un navigateur. Pour installer la PWA, servir le site en HTTPS.
 

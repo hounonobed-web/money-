@@ -1,5 +1,5 @@
-const CACHE="moneyclick-static-v12";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./privacy.html"];
+const CACHE="moneyclick-static-v13";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./privacy.html","./plus.js","./reglement.html"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
