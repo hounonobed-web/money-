@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0e17">
+<meta name="theme-color" content="#f3f6fb">
 <title>MoneyClick — Votre espace de progression</title>
 <meta name="description" content="MoneyClick : un espace personnel pour suivre votre progression, relever des missions et collectionner des points virtuels sans valeur monétaire.">
 <link rel="canonical" href="https://moneyclick-six.vercel.app/">
@@ -97,6 +97,55 @@ header{padding:4px 0 16px;margin-bottom:20px}
 }
 @media(max-width:380px){#app>[data-page="play"]{grid-template-columns:1fr}#app>[data-page="play"] .balance,#app>[data-page="play"] .tap,#app>[data-page="play"] .card.row:last-child{grid-column:1}.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.brand{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Final polish: shared layout primitives used by every dashboard panel. */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.row>*{min-width:0}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.item>div,.item>span{min-width:0}
+.item button{flex:0 0 auto}
+.card details summary{cursor:pointer;font-weight:800;color:#243650;padding:4px 0}
+.card details[open] summary{margin-bottom:12px}
+.card label.row{padding:10px 0;border-bottom:1px solid #edf0f5}
+.card label.row:last-of-type{border-bottom:0}
+input[type=checkbox]{appearance:auto;width:22px;min-width:22px;min-height:22px;height:22px;margin:0;accent-color:#bd9142;cursor:pointer}
+textarea{padding:13px 15px;min-height:100px;resize:vertical}
+button.danger{color:#b83f4b;border-color:#f0d2d5;background:#fff7f7}
+#app>[data-page=admin] .card{margin-bottom:14px}
+#app>[data-page=admin] #stats{font-weight:750;line-height:1.9;color:#31435d}
+#app>[data-page=admin] #players .item{flex-wrap:wrap}
+#app>[data-page=admin] #players .item span{overflow-wrap:anywhere}
+#app>[data-page=rank] [data-period]{flex:1;min-height:40px;padding:0 8px;font-size:12px}
+#app>[data-page=rank] [data-period].primary{background:#1d304b;color:#fff;border:0}
+#app>[data-page=account] .card>label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app>[data-page=account] #nick{margin-top:8px}
+#app>[data-page=account] #remove{background:#fff7f7}
+#app>[data-page=account] #install{background:#1d304b;color:#fff}
+#app .card .wide{width:100%}
+#app>[data-page=play] .tap:before{display:flex;align-items:center;justify-content:center;content:"+";font-size:42px;font-weight:500;color:#8a6425}
+#app>[data-page=play] .tap:after{letter-spacing:1.4px}
+#app>[data-page=play] .card.row{flex-direction:row;align-items:center}
+#app>[data-page=play] .card.row>*{min-width:0}
+#app>[data-page=play] .card.row button{white-space:nowrap}
+#app #approval{grid-column:2}
+#app nav button:focus-visible{outline-offset:-3px}
+#status{overflow-wrap:anywhere}
+html.big body{font-size:17px}
+html.big h1{font-size:clamp(35px,5vw,54px)}
+html.light body{background:linear-gradient(180deg,#fbf6eb 0,#fffdf8 360px,#f7f2e8 100%)}
+html.light .card,html.light #app>nav{background:#fffdf8;border-color:#eadfca}
+html.light header{border-color:#e8dcc5}
+html.light input,html.light textarea{background:#fffaf0;border-color:#e6d9c1}
+@media(max-width:760px){
+ .row{gap:8px}
+ #app>[data-page=account] .card>label{padding:9px 0}
+ #app>[data-page=admin] .card{padding:17px}
+ #app>[data-page=rank] [data-period]{font-size:11px}
+}
+@media(max-width:380px){
+ #app>[data-page=play] .card.row{flex-wrap:wrap}
+}
+
 </style>
 </head>
 <body>
