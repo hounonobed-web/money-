@@ -117,16 +117,19 @@ const $=id=>document.getElementById(id);
 const loadSupabase=()=>new Promise((resolve,reject)=>{
  if(window.supabase?.createClient){resolve();return;}
  const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
- let index=0;
+ let index=0,finished=false;
+ const done=(error)=>{if(finished)return;finished=true;error?reject(error):resolve();};
  const attempt=()=>{
-  if(window.supabase?.createClient){resolve();return;}
-  if(index>=sources.length){reject(new Error("La bibliothèque de connexion ne se charge pas. Vérifie ta connexion Internet ou réessaie dans Chrome."));return;}
+  if(window.supabase?.createClient){done();return;}
+  if(index>=sources.length){done(new Error("Impossible de charger Supabase depuis les deux CDN. Le réseau, le navigateur ou un bloqueur peut empêcher le chargement. Essaie en désactivant le bloqueur de contenu ou avec un autre réseau."));return;}
   const script=document.createElement("script");script.src=sources[index++];script.async=true;
-  script.onload=()=>window.supabase?.createClient?resolve():attempt();
-  script.onerror=attempt;
+  const timer=setTimeout(()=>{script.remove();attempt();},7000);
+  script.onload=()=>{clearTimeout(timer);window.supabase?.createClient?done():attempt();};
+  script.onerror=()=>{clearTimeout(timer);attempt();};
   document.head.appendChild(script);
  };
  attempt();
+ setTimeout(()=>done(new Error("Le chargement de Supabase prend trop de temps. Vérifie la connexion ou essaie un autre réseau.")),16000);
 });
 loadSupabase().then(()=>{
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
