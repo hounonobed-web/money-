@@ -3,52 +3,100 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e17">
-<title>MoneyClick — Jeu de progression</title>
-<meta name="description" content="MoneyClick : progressez sur douze paliers, relevez des missions et gagnez des points virtuels. Gratuit, sans argent réel.">
+<title>MoneyClick — Votre espace de progression</title>
+<meta name="description" content="MoneyClick : un espace personnel pour suivre votre progression, relever des missions et collectionner des points virtuels sans valeur monétaire.">
 <link rel="canonical" href="https://moneyclick-six.vercel.app/">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta property="og:title" content="MoneyClick — Jeu de progression">
 <meta property="og:description" content="Douze paliers, des missions et un bonus quotidien. Points virtuels, sans argent réel.">
 <meta property="og:url" content="https://moneyclick-six.vercel.app/">
-<style>
-:root{color-scheme:dark;--bg:#0a0e17;--card:#121927;--line:#232e42;--text:#eef1f7;--muted:#95a1b8;--gold:#e8c170;--ok:#6fd3a5;--bad:#ff9292}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:560px;margin:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.brand img{width:34px;height:34px}
-h1{font-size:30px;line-height:1.15;margin:12px 0 8px;letter-spacing:-.6px}h2{font-size:16px;margin:0 0 12px}
-.muted{color:var(--muted)}.small{font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
-input,select,button{font:inherit;color:inherit}
-input,select{width:100%;min-height:48px;background:#0c1220;border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:10px}
-select{width:auto;min-height:40px;margin:0}
-button{cursor:pointer;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#1a2336;font-weight:700;padding:0 16px}
-button:disabled{opacity:.45;cursor:default}
-.primary{width:100%;border:0;background:linear-gradient(135deg,#f5d995,#cf9f48);color:#1a1408}
-.link{background:none;border:0;color:var(--muted);width:100%;font-weight:500}
+<style id="moneyclick-premium">
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--line:#e5eaf2;--text:#172338;--muted:#738096;--gold:#d5a84e;--gold-dark:#956b1f;--ok:#17865c;--bad:#c64c58;--navy:#101d33;--navy2:#1b2d49;--soft:#f8f9fc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#edf2f9 0,#f7f9fc 360px,#f3f6fb 100%);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0}
+.wrap{width:min(1180px,100% - 40px);max-width:1180px;margin:0 auto;padding:24px 0 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:6px 0 24px;border-bottom:1px solid #e2e8f0;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:850;letter-spacing:-.7px;color:#15243a}.brand img{width:42px;height:42px;padding:7px;background:#14233a;border-radius:14px;box-shadow:0 7px 18px #12213b25}
+#lang{background:#fff;border:1px solid #dfe6ef;border-radius:12px;color:#34445b;font-weight:750;padding:0 14px;min-height:42px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.06;letter-spacing:-1.8px;margin:10px 0 14px;color:#12213a;font-weight:850;max-width:700px}
+h2{font-size:18px;line-height:1.3;letter-spacing:-.35px;margin:0 0 16px;color:#1c2a40}
+p{margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.card{background:#fff;border:1px solid #e4eaf2;border-radius:22px;padding:22px;margin:0 0 18px;box-shadow:0 8px 28px #20365308}
+#guest{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1040px;margin:44px auto 54px}
+#guest:before{content:"ESPACE DE PROGRESSION";display:block;grid-column:1;grid-row:1;color:#9b742d;font-size:11px;font-weight:850;letter-spacing:2px}
+#guest>h1{grid-column:1;grid-row:2;margin:0}
+#guest>p{grid-column:1;grid-row:3;font-size:17px;line-height:1.75;max-width:520px;color:#65748a}
+#auth{grid-column:2;grid-row:1 / span 3;margin:0;padding:30px;border-radius:26px;box-shadow:0 20px 60px #1a315015;border:1px solid #e3eaf2}
+#auth:before{content:"Bienvenue sur MoneyClick";display:block;font-size:22px;font-weight:820;letter-spacing:-.6px;margin:0 0 5px;color:#16253b}
+#auth:after{content:"Créez votre espace personnel et suivez votre progression.";display:block;color:#7c899c;font-size:13px;margin-top:12px}
+#auth h2{font-size:13px;color:#8b6a2c;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:18px}
+input,select,button,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;min-height:50px;background:#f8fafd;border:1px solid #dfe6ef;border-radius:12px;padding:0 15px;margin:0 0 12px;color:#172338;transition:border .18s,box-shadow .18s}
+input::placeholder,textarea::placeholder{color:#9aa5b5}
+input:focus,textarea:focus{outline:0;border-color:#c99d4b;box-shadow:0 0 0 4px #d8b66d25}
+button{cursor:pointer;min-height:46px;border-radius:12px;border:1px solid #dfe6ef;background:#f7f9fc;color:#263750;font-weight:750;padding:0 16px;transition:transform .18s,box-shadow .18s,background .18s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 7px 18px #172b4514}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:100%;min-height:52px;border:0;border-radius:13px;background:linear-gradient(135deg,#e6c77f,#c69a45);color:#241a08;font-weight:850;box-shadow:0 9px 20px #c49b4b2a}
+.link{background:transparent;border:0;color:#6d7c91;width:100%;font-size:13px;min-height:38px;font-weight:600}
 .wide{width:100%;margin-top:8px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.balance{text-align:center}.balance strong{display:block;font-size:44px;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
-.tap{display:block;width:190px;height:190px;border-radius:50%;margin:22px auto 14px;border:0;background:radial-gradient(circle at 35% 28%,#ffedbd,#d3a24b 55%,#7b5720);color:#1a1408;font-size:30px;font-weight:900;box-shadow:0 0 0 12px #e8c17014,0 18px 50px #e8c17026;transition:transform .1s;touch-action:manipulation}
-.tap:active:not(:disabled){transform:scale(.95)}
-.bar{height:8px;background:#242f45;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item button{min-height:40px;flex:none}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.levels div{border:1px solid var(--line);border-radius:10px;text-align:center;padding:10px 0;font-weight:700;color:var(--muted)}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.badges span{border:1px solid var(--line);border-radius:30px;padding:6px 11px;font-size:12px;color:var(--muted);opacity:.55}.badges .won{color:var(--gold);border-color:var(--gold);opacity:1}
-.me{color:var(--gold)}
-.levels .done{color:var(--ok);border-color:#2c5a48}.levels .now{color:var(--gold);border-color:var(--gold)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#0e1422f2;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:140px;background:none;border:0;color:var(--muted);font-size:13px;padding:0 4px}nav button.on{color:var(--gold);background:#1a2336}
-#status{position:fixed;left:16px;right:16px;bottom:86px;margin:auto;max-width:520px;background:#202a40;border:1px solid #3a4a6a;border-radius:12px;padding:11px 14px;text-align:center;z-index:2}
+:focus-visible{outline:3px solid #d2a64f;outline-offset:3px}
+#app{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:26px;align-items:start}
+#app>nav{grid-column:1;grid-row:1 / span 8;position:sticky;top:20px;left:auto;right:auto;bottom:auto;background:#fff;border:1px solid #e4eaf2;border-radius:20px;padding:12px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;box-shadow:0 8px 28px #20365308}
+#app>nav button{max-width:none;width:100%;min-height:48px;text-align:left;padding:0 15px;border:0;background:transparent;color:#748197;border-radius:12px;font-size:14px}
+#app>nav button.on{background:#f6f0e3;color:#815f22}
+#app>[data-page],#app>#approval{grid-column:2;min-width:0}
+#app>[data-page]{width:100%}
+#app>#approval{margin-bottom:16px}
+#app>[data-page="play"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:16px;align-items:stretch}
+#app>[data-page="play"] .balance{grid-column:1 / -1}
+#app>[data-page="play"] .balance{position:relative;overflow:hidden;text-align:left;min-height:188px;padding:30px 34px;background:linear-gradient(120deg,#14243d,#203958 68%,#314a69);border:0;color:#fff;box-shadow:0 18px 40px #15294422}
+#app>[data-page="play"] .balance:after{content:"";position:absolute;width:270px;height:270px;border-radius:50%;border:1px solid #ffffff18;right:-55px;top:-120px;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff06}
+#app>[data-page="play"] .balance .muted{color:#c2cee0}
+#app>[data-page="play"] .balance strong{display:block;font-size:clamp(48px,7vw,68px);line-height:1.12;color:#f2d28f;letter-spacing:-2px;margin:8px 0;font-variant-numeric:tabular-nums}
+#app>[data-page="play"] .balance .small{font-size:13px}
+#app>[data-page="play"] .tap{grid-column:1;grid-row:2 / span 2;width:100%;height:100%;min-height:250px;border-radius:22px;margin:0;background:radial-gradient(circle at 35% 25%,#fff0c6,#dfb45f 55%,#b47f2c);color:#30210a;font-size:36px;font-weight:900;box-shadow:inset 0 2px 0 #fff9,0 16px 34px #bd91422c;border:1px solid #f3d99e;touch-action:manipulation}
+#app>[data-page="play"] .tap:before{content:"";display:block;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#fff5d9aa;box-shadow:inset 0 0 0 1px #fff9}
+#app>[data-page="play"] .tap:after{content:"AJOUTER DES POINTS";display:block;font-size:10px;letter-spacing:1.7px;margin-top:12px}
+#app>[data-page="play"] .tap:active:not(:disabled){transform:scale(.985)}
+#app>[data-page="play"] .card:not(.balance){margin:0;min-height:100px;display:flex;flex-direction:column;justify-content:center}
+#app>[data-page="play"] .card.row{background:#fff}
+#app>[data-page="play"] .card.row:last-child{background:linear-gradient(120deg,#fffaf0,#fff);border-color:#efdfbd}
+#app>[data-page="play"] .card.row button{background:#1c304c;color:#fff;border:0;min-width:110px}
+#app>[data-page="missions"],#app>[data-page="rank"],#app>[data-page="account"],#app>[data-page="admin"]{max-width:850px}
+#app>[data-page="missions"] .card,#app>[data-page="rank"] .card,#app>[data-page="account"] .card,#app>[data-page="admin"] .card{padding:24px}
+.item{padding:15px 0;border-top:1px solid #edf0f5;gap:14px}.item:first-child{border-top:0}
+.item button{min-height:40px;background:#f5f0e5;border-color:#e9d9b8;color:#76551d}
+.levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.levels div{border:1px solid #e4eaf2;border-radius:12px;background:#f8fafd;padding:14px 0;color:#8490a1}
+.levels .done{color:#16845c;border-color:#bfe3d2;background:#effaf4}.levels .now{color:#8a6524;border-color:#dfc27f;background:#fff8e8}
+.bar{height:10px;background:#e9edf3;border-radius:20px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c79b48,#efd28d);transition:width .3s;border-radius:20px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.badges span{border:1px solid #e5eaf1;border-radius:30px;padding:8px 12px;font-size:12px;color:#8490a1;background:#f8fafd;opacity:1}.badges .won{color:#805d20;border-color:#e7d3a6;background:#fff8e8}
+.me{color:#8a6524}.danger{color:#bf3e4b}
+#approval{background:#fff8e9;border:1px solid #ead6a8;border-radius:14px;padding:16px 18px;color:#79591f}
+#status{position:fixed;left:50%;transform:translateX(-50%);right:auto;bottom:24px;margin:auto;width:min(520px,calc(100% - 32px));background:#172b46;border:1px solid #334b6a;border-radius:14px;padding:13px 16px;text-align:center;color:#fff;z-index:20;box-shadow:0 12px 35px #172b4630}
 #status:empty{display:none}
-footer{text-align:center;padding-top:10px}footer a{color:var(--gold)}
-textarea{width:100%;background:#0c1220;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:inherit}label.row{padding:8px 0}label.row input{width:22px;min-height:22px;margin:0}summary{cursor:pointer;font-weight:700}.danger{color:var(--bad)}.row .primary{width:auto}
-:root.light{color-scheme:light;--bg:#f4f5f8;--card:#fff;--line:#d9dee8;--text:#131a28;--muted:#566178;--gold:#8a6212;--ok:#1e7d55;--bad:#b3261e}.light button:not(.primary):not(.tap),.light input,.light textarea,.light select,.light nav,.light #status{background:#fff}.light .bar{background:#e3e7ef}.big body{zoom:1.15}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer{text-align:center;padding:24px 0 8px;color:#8a96a8}footer a{color:#92702f;text-decoration:none;font-weight:700}
+#recovery{max-width:480px;margin:40px auto}
+@media(max-width:760px){
+.wrap{width:min(100% - 28px,560px);padding:14px 0 calc(100px + env(safe-area-inset-bottom))}
+header{padding:4px 0 16px;margin-bottom:20px}
+#guest{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:28px auto 36px}
+#guest:before{order:0}#guest>h1{order:1;font-size:37px}#guest>p{order:2;font-size:15px;margin-bottom:10px}#auth{order:3;padding:22px;margin-top:8px}
+#app{display:block}
+#app>nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;z-index:10;display:flex;flex-direction:row;justify-content:space-around;gap:2px;padding:7px;background:#fffF;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 10px 35px #162b451f;backdrop-filter:blur(16px)}
+#app>nav button{flex:1;min-width:0;min-height:48px;text-align:center;padding:0 3px;font-size:11px;white-space:nowrap}
+#app>[data-page="play"]{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#app>[data-page="play"] .balance{grid-column:1 / -1;min-height:158px;padding:23px}
+#app>[data-page="play"] .tap{grid-column:1 / -1;grid-row:auto;min-height:170px;height:170px}
+#app>[data-page="play"] .card:not(.balance){min-height:104px;padding:16px}
+#app>[data-page="play"] .card.row{align-items:flex-start;justify-content:center}
+#app>[data-page="play"] .card.row:last-child{grid-column:1 / -1;flex-direction:row;align-items:center}
+#app>[data-page="play"] .card.row button{min-width:96px}
+.levels{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app>[data-page="missions"] .card,#app>[data-page="rank"] .card,#app>[data-page="account"] .card,#app>[data-page="admin"] .card{padding:19px}
+}
+@media(max-width:380px){#app>[data-page="play"]{grid-template-columns:1fr}#app>[data-page="play"] .balance,#app>[data-page="play"] .tap,#app>[data-page="play"] .card.row:last-child{grid-column:1}.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.brand{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
