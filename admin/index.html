@@ -131,7 +131,8 @@ const loadSupabase=()=>new Promise((resolve,reject)=>{
 loadSupabase().then(()=>{
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
 const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});\n$("login-submit").disabled=false;$("login-submit").textContent="Accéder à la console";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+$("login-submit").disabled=false;$("login-submit").textContent="Accéder à la console";
 let currentUser=null,toastTimer=null,lastUserRows=[];
 const titles={overview:"Vue générale",approvals:"Comptes à valider",users:"Utilisateurs",messages:"Messages reçus",announcements:"Annonces",identity:"Identité & KYC",audit:"Journal d'audit"};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
