@@ -114,27 +114,43 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const loadSupabase=()=>new Promise((resolve,reject)=>{
- if(window.supabase?.createClient){resolve();return;}
- const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
- let index=0,finished=false;
- const done=(error)=>{if(finished)return;finished=true;error?reject(error):resolve();};
- const attempt=()=>{
-  if(window.supabase?.createClient){done();return;}
-  if(index>=sources.length){done(new Error("Impossible de charger Supabase depuis les deux CDN. Le réseau, le navigateur ou un bloqueur peut empêcher le chargement. Essaie en désactivant le bloqueur de contenu ou avec un autre réseau."));return;}
-  const script=document.createElement("script");script.src=sources[index++];script.async=true;
-  const timer=setTimeout(()=>{script.remove();attempt();},7000);
-  script.onload=()=>{clearTimeout(timer);window.supabase?.createClient?done():attempt();};
-  script.onerror=()=>{clearTimeout(timer);attempt();};
-  document.head.appendChild(script);
- };
- attempt();
- setTimeout(()=>done(new Error("Le chargement de Supabase prend trop de temps. Vérifie la connexion ou essaie un autre réseau.")),16000);
-});
-loadSupabase().then(()=>{
+// Client REST Supabase intégré : aucun SDK/CDN externe requis.
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
 const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const STORAGE_KEY="moneyclick_admin_auth_v1";
+let savedSession=null;
+try{savedSession=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(_){savedSession=null;}
+const authListeners=new Set();
+const emitAuth=(event,session)=>{for(const fn of authListeners){try{fn(event,session);}catch(e){console.error("Auth listener:",e);}}};
+const saveSession=session=>{savedSession=session||null;try{if(session)localStorage.setItem(STORAGE_KEY,JSON.stringify(session));else localStorage.removeItem(STORAGE_KEY);}catch(e){console.warn("Session storage unavailable",e);}};
+async function api(path,{method="GET",body,token,auth=true}={}){
+ const headers={"apikey":SUPABASE_KEY,"Accept":"application/json"};
+ if(body!==undefined)headers["Content-Type"]="application/json";
+ if(auth)headers["Authorization"]="Bearer "+(token||savedSession?.access_token||SUPABASE_KEY);
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch(SUPABASE_URL+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
+  const raw=await response.text();let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch(_){data={message:raw||"Réponse illisible du serveur"};}
+  if(!response.ok){const error=new Error(data?.msg||data?.message||data?.error_description||data?.error||("Erreur HTTP "+response.status));error.status=response.status;error.code=data?.code;throw error;}
+  return data;
+ }catch(error){
+  if(error.name==="AbortError")throw new Error("Le serveur Supabase ne répond pas après 15 secondes. Vérifie la connexion Internet.");
+  throw error;
+ }finally{clearTimeout(timer);}
+}
+const db={
+ rpc:async(name,args={})=>{try{return {data:await api("/rest/v1/rpc/"+encodeURIComponent(name),{method:"POST",body:args}),error:null};}catch(error){return {data:null,error};}},
+ auth:{
+  signInWithPassword:async({email,password})=>{try{const data=await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});saveSession(data);emitAuth("SIGNED_IN",data);return {data:{user:data.user,session:data},error:null};}catch(error){return {data:{user:null,session:null},error};}},
+  getUser:async()=>{try{if(!savedSession?.access_token)throw new Error("Aucune session active.");const user=await api("/auth/v1/user",{token:savedSession.access_token});return {data:{user},error:null};}catch(error){return {data:{user:null},error};}},
+  getSession:async()=>({data:{session:savedSession},error:null}),
+  refreshSession:async()=>{try{if(!savedSession?.refresh_token)throw new Error("Session expirée. Reconnecte-toi.");const data=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:savedSession.refresh_token},auth:false});saveSession(data);emitAuth("TOKEN_REFRESHED",data);return {data:{session:data},error:null};}catch(error){saveSession(null);return {data:{session:null},error};}},
+  signOut:async()=>{try{if(savedSession?.access_token)await api("/auth/v1/logout",{method:"POST",token:savedSession.access_token});}catch(error){console.warn("Sign out remote:",error);}saveSession(null);emitAuth("SIGNED_OUT",null);return {error:null};},
+  onAuthStateChange:callback=>{authListeners.add(callback);return {data:{subscription:{unsubscribe:()=>authListeners.delete(callback)}}};}
+ }
+};
 $("login-submit").disabled=false;$("login-submit").textContent="Accéder à la console";
 let currentUser=null,toastTimer=null,lastUserRows=[];
 const titles={overview:"Vue générale",approvals:"Comptes à valider",users:"Utilisateurs",messages:"Messages reçus",announcements:"Annonces",identity:"Identité & KYC",audit:"Journal d'audit"};
@@ -229,13 +245,13 @@ async function loadAll(){if(!currentUser)return;try{await loadOverview();}catch(
 $("refresh").onclick=async()=>{await loadAll();toast("Données actualisées.");};
 (async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){const {data,error}=await db.auth.refreshSession();if(error)throw error;await authorize(data.session?.user||session.user);}}catch(e){$("login-error").textContent=e.message||"Impossible de vérifier la session.";}})();
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}).catch(err=>{
+}catch(err){
  const message=err?.message||"Erreur de démarrage du portail.";
  const errorBox=$("login-error");
  if(errorBox)errorBox.textContent="Le portail n’a pas pu démarrer : "+message+" Recharge la page et vérifie ta connexion Internet.";
  const submit=$("login-submit");
  if(submit)submit.disabled=true;
-});
+}
 })();
 </script>
 </body>
