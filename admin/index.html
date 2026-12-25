@@ -114,6 +114,8 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
+try{
+// Initialisation globale protégée : le catch final doit avoir son try correspondant.
 // Client REST Supabase intégré : aucun SDK/CDN externe requis.
 const SUPABASE_URL="https://xvciolkwwnkypfgaqceq.supabase.co";
 const SUPABASE_KEY="sb_publishable_AbXIi4JS0_--P3SyXmzZOw_ygb1URoN";
