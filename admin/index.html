@@ -82,7 +82,7 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
   </aside>
   <main>
    <header class="topbar">
-    <div class="row-wrap"><button id="mobile-menu" class="ghost" type="button">☰</button><div><div class="eyebrow">MONE YCLICK · BACK OFFICE</div><h1 id="page-title">Vue générale</h1></div></div>
+    <div class="row-wrap"><button id="mobile-menu" class="ghost" type="button">☰</button><div><div class="eyebrow">MONEYCLICK · BACK OFFICE</div><h1 id="page-title">Vue générale</h1></div></div>
     <div class="top-actions"><span class="live-pill">● SESSION SÉCURISÉE</span><button class="ghost" id="refresh">↻ Actualiser</button></div>
    </header>
    <section class="view active" id="view-overview">
@@ -148,7 +148,7 @@ $("login-form").onsubmit=async e=>{e.preventDefault();$("login-submit").disabled
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";}});
 async function loadOverview(){
- const s=await rpc("admin_overview");
+ const s=await rpc("admin_dashboard_summary");
  $("s-total").textContent=num(s.users_total);$("s-pending").textContent=num(s.users_pending);$("s-approved").textContent=num(s.users_approved);$("s-rejected").textContent=num(s.users_rejected);
  $("s-points").textContent=num(s.points_total);$("s-clicks").textContent=num(s.clicks_total);$("s-messages").textContent=num(s.messages_total);$("s-new").textContent=num(s.new_users_7d)+" nouveaux sur 7 jours";
  $("pending-badge").textContent=num(s.users_pending);
