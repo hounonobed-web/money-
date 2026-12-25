@@ -42,6 +42,7 @@ main{min-width:0;padding:30px clamp(18px,4vw,48px) 56px;max-width:1500px;width:1
 textarea.note{min-height:58px;font-size:12px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#203650;border:1px solid #45617f;color:#fff;border-radius:12px;padding:12px 16px;z-index:30;box-shadow:var(--shadow);transition:.25s;max-width:calc(100% - 30px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
 .kyc-placeholder{border:1px dashed #536783;border-radius:15px;padding:25px;background:#101c2d}.kyc-placeholder .lock{font-size:28px;color:var(--gold);margin-bottom:8px}
+#decision-modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:#050b14cc;backdrop-filter:blur(8px)}#decision-modal.open{display:grid}.decision-card{width:min(460px,100%);background:#14243a;border:1px solid #40536d;border-radius:20px;padding:22px;box-shadow:var(--shadow)}.decision-card h2{margin:0 0 6px}.decision-card p{color:var(--muted);font-size:12px;margin:0 0 16px}.decision-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #mobile-menu{display:none}
 @media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}.shell{grid-template-columns:210px minmax(0,1fr)}}
 @media(max-width:700px){.shell{display:block}aside{position:fixed;z-index:20;left:0;top:0;width:min(290px,86vw);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--shadow)}aside.open{transform:translateX(0)}#mobile-menu{display:inline-flex}main{padding:20px 14px 40px}.topbar{align-items:flex-start}.top-actions{gap:6px}.live-pill{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:24px}.panel{padding:15px}.topbar h1{font-size:25px}}
@@ -107,6 +108,7 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
   </main>
  </div>
 </section>
+<div id="decision-modal" role="dialog" aria-modal="true" aria-labelledby="decision-title"><div class="decision-card"><h2 id="decision-title">Confirmer la décision</h2><p id="decision-description">Vérifiez votre choix avant de continuer.</p><label class="small muted" for="decision-note">Note interne ou motif (facultatif)</label><textarea id="decision-note" maxlength="500" placeholder="Ajouter une précision utile…"></textarea><div class="decision-actions"><button id="decision-cancel" type="button" class="ghost">Annuler</button><button id="decision-confirm" type="button" class="primary">Confirmer</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{
@@ -144,22 +146,29 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");
 async function authorize(user){
  if(!user){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";return false;}
- const refreshed=await db.auth.refreshSession();if(refreshed.error)throw refreshed.error;
- const {data,error}=await db.auth.getUser();if(error)throw error;
- const verified=data.user;
- if(!verified||verified.app_metadata?.moneyclick_role!=="admin"){
-   currentUser=null;$("login-error").textContent="Accès refusé : ce compte n'a pas le rôle administrateur.";
+ if(user.app_metadata?.moneyclick_role!=="admin"){
+   currentUser=null;$("login-error").textContent="Connexion reconnue, mais ce compte ne possède pas le rôle administrateur. Vérifie que tu utilises l'adresse autorisée.";
    $("console").style.display="none";$("login-screen").style.display="grid";
    await db.auth.signOut();return false;
  }
- currentUser=verified;$("admin-email").textContent=verified.email||"Administrateur";
+ currentUser=user;$("admin-email").textContent=user.email||"Administrateur";
+ $("login-error").textContent="";
  $("login-screen").style.display="none";$("console").style.display="block";
  await loadAll();return true;
 }
-$("login-form").onsubmit=async e=>{e.preventDefault();$("login-submit").disabled=true;$("login-error").textContent="";
- try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await authorize(data.user);}
- catch(err){$("login-error").textContent=err.message||"Connexion impossible.";}
- finally{$("login-submit").disabled=false;}};
+$("login-form").onsubmit=async e=>{
+ e.preventDefault();$("login-submit").disabled=true;$("login-error").textContent="Connexion en cours…";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error)throw error;
+  const {data:verified,error:verifyError}=await db.auth.getUser();
+  if(verifyError)throw new Error("Mot de passe accepté, mais la session n'a pas pu être vérifiée : "+verifyError.message);
+  await authorize(verified.user||data.user);
+ }catch(err){
+  const message=err?.message||"Connexion impossible.";
+  $("login-error").textContent=/invalid login credentials/i.test(message)?"E-mail ou mot de passe incorrect. Vérifie les identifiants du compte administrateur.":message;
+ }finally{$("login-submit").disabled=false;}
+};
 $("logout").onclick=async()=>{await db.auth.signOut();currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;$("console").style.display="none";$("login-screen").style.display="grid";}});
 async function loadOverview(){
@@ -173,8 +182,28 @@ async function loadOverview(){
 }
 function queueCard(p){return '<article class="queue-item"><div class="row"><b>'+esc((p.first_name||"")+" "+(p.last_name||""))+'</b><span class="chip pending">En attente</span></div><div class="queue-meta">'+esc(p.email)+' · Inscription '+date(p.created_at)+'</div><div class="actions"><button class="btn-sm approve" data-approve="'+esc(p.user_id)+'">✓ Approuver</button><button class="btn-sm reject" data-reject="'+esc(p.user_id)+'">Refuser</button></div></article>';}
 async function loadApprovals(){try{const rows=await rpc("list_pending_players");$("queue-count").textContent=rows.length+" dossier(s)";$("pending-badge").textContent=rows.length;$("approval-list").innerHTML=rows.length?rows.map(queueCard).join(""):'<div class="empty"><b>Tout est à jour</b>Aucun compte n'attend une validation.</div>';}catch(e){fail(e);}}
-async function setApproval(id,status){const note=prompt(status==="approved"?"Note interne (facultative) :":"Motif du refus (facultatif) :")||"";try{await rpc("admin_set_approval",{p_user_id:id,p_status:status,p_note:note});toast(status==="approved"?"Compte approuvé.":"Décision enregistrée.");await loadAll();if($("view-approvals").classList.contains("active"))await loadApprovals();}catch(e){fail(e);}}
-document.addEventListener("click",e=>{const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(a)setApproval(a.dataset.approve,"approved");if(r)setApproval(r.dataset.reject,"rejected");});
+let pendingDecision=null;
+function closeDecision(){$("decision-modal").classList.remove("open");pendingDecision=null;$("decision-note").value="";}
+function openDecision(id,status){
+ pendingDecision={id,status};
+ $("decision-title").textContent=status==="approved"?"Approuver ce compte ?":"Refuser ce compte ?";
+ $("decision-description").textContent=status==="approved"?"Le compte sera marqué comme approuvé.":"Le compte sera marqué comme refusé. Le motif reste une note interne.";
+ $("decision-note").placeholder=status==="approved"?"Note interne facultative…":"Motif interne du refus…";
+ $("decision-confirm").textContent=status==="approved"?"Approuver le compte":"Confirmer le refus";
+ $("decision-confirm").className=status==="approved"?"approve":"reject";
+ $("decision-modal").classList.add("open");
+ $("decision-note").focus();
+}
+async function setApproval(id,status,note=""){
+ $("decision-confirm").disabled=true;
+ try{await rpc("admin_set_approval",{p_user_id:id,p_status:status,p_note:note});closeDecision();toast(status==="approved"?"Compte approuvé.":"Décision enregistrée.");await loadAll();if($("view-approvals").classList.contains("active"))await loadApprovals();}
+ catch(e){fail(e);}
+ finally{$("decision-confirm").disabled=false;}
+}
+$("decision-cancel").onclick=closeDecision;
+$("decision-modal").addEventListener("click",e=>{if(e.target===$("decision-modal"))closeDecision();});
+$("decision-confirm").onclick=()=>{if(pendingDecision)setApproval(pendingDecision.id,pendingDecision.status,$("decision-note").value.trim());};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(a)openDecision(a.dataset.approve,"approved");if(r)openDecision(r.dataset.reject,"rejected");});
 async function searchUsers(){try{const rows=await rpc("admin_search_users",{p_query:$("user-search").value.trim()});lastUserRows=rows;$("export-users").disabled=!rows.length;$("user-results").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Statut</th><th>Points</th><th>Clics</th><th>Inscription</th><th>Action</th></tr></thead><tbody>'+rows.map(u=>'<tr><td><div class="person">'+esc((u.first_name||"")+" "+(u.last_name||""))+'</div><div class="subline">'+esc(u.email)+'</div><div class="subline">'+esc(u.nickname||u.display_name||"")+'</div></td><td><span class="chip '+esc(u.approval_status)+'">'+esc(u.approval_status)+'</span></td><td>'+num(u.points)+'</td><td>'+num(u.total_clicks)+'</td><td>'+date(u.created_at)+'</td><td><div class="actions">'+(u.approval_status!=="approved"?'<button class="btn-sm approve" data-approve="'+esc(u.user_id)+'">Approuver</button>':'')+(u.approval_status!=="rejected"?'<button class="btn-sm reject" data-reject="'+esc(u.user_id)+'">Refuser</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Aucun utilisateur correspondant.</div>';}catch(e){fail(e);}}
 $("search-btn").onclick=searchUsers;$("user-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchUsers();});
 $("export-users").disabled=true;
@@ -194,7 +223,7 @@ function logCard(l){return '<article class="log-item"><div class="row"><b>'+esc(
 async function loadLogs(){try{const rows=await rpc("admin_recent_logs");$("audit-list").innerHTML=rows.length?rows.map(logCard).join(""):'<div class="empty">Aucune action enregistrée.</div>';}catch(e){fail(e);}}
 async function loadAll(){if(!currentUser)return;try{await loadOverview();}catch(e){fail(e);}}
 $("refresh").onclick=async()=>{await loadAll();toast("Données actualisées.");};
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session)await authorize(session.user);}catch(e){$("login-error").textContent=e.message||"Impossible de vérifier la session.";}})();
+(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){const {data,error}=await db.auth.refreshSession();if(error)throw error;await authorize(data.session?.user||session.user);}}catch(e){$("login-error").textContent=e.message||"Impossible de vérifier la session.";}})();
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }).catch(err=>{
  const message=err?.message||"Erreur de démarrage du portail.";
