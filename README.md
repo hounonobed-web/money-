@@ -52,3 +52,15 @@ Voir la politique de confidentialité : ./privacy.html
 - Les actions de suivi sont limitées au rôle administrateur et journalisées.
 - Aucun paiement, encaissement, facture en ligne, dépôt, retrait ou versement n'est activé. Les devis sont préparés et traités hors plateforme par un responsable habilité.
 - Les demandes ne collectent pas d'adresse personnelle, de document d'identité ni de coordonnées financières.
+
+ 
+## Portail client MoneyClick Entreprises
+- Les représentants d'organisation se connectent avec leur compte MoneyClick existant.
+- L'accès au portail nécessite une adresse e-mail confirmée et un compte approuvé.
+- Les demandes créées après connexion sont associées à l'identifiant Auth du compte.
+- Les clients consultent uniquement leurs propres demandes via my_business_requests() et une politique RLS de propriété.
+- Les champs visibles côté client sont limités aux informations de demande, statut, dates et résumé de prestation.
+- Les notes internes, identifiants de réviseur et données de gestion ne sont jamais exposés au portail client.
+- Les demandes anonymes antérieures restent non attribuées et visibles uniquement dans la console admin ; aucune attribution automatique n'est faite.
+- L'administration peut rédiger un résumé de périmètre/livrables visible par le client. Ce résumé ne contient aucun prix ni donnée financière.
+- Les contrats, montants et éventuels encaissements restent hors plateforme et sous la responsabilité d'un adulte habilité.
