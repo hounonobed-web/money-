@@ -204,7 +204,7 @@ async function loadOverview(){
  $("overview-logs").innerHTML=logs.length?logs.slice(0,5).map(logCard).join(""):'<div class="empty">Aucune action administrative enregistrée.</div>';
 }
 function queueCard(p){return '<article class="queue-item"><div class="row"><b>'+esc((p.first_name||"")+" "+(p.last_name||""))+'</b><span class="chip pending">En attente</span></div><div class="queue-meta">'+esc(p.email)+' · Inscription '+date(p.created_at)+'</div><div class="actions"><button class="btn-sm approve" data-approve="'+esc(p.user_id)+'">✓ Approuver</button><button class="btn-sm reject" data-reject="'+esc(p.user_id)+'">Refuser</button></div></article>';}
-async function loadApprovals(){try{const rows=await rpc("list_pending_players");$("queue-count").textContent=rows.length+" dossier(s)";$("pending-badge").textContent=rows.length;$("approval-list").innerHTML=rows.length?rows.map(queueCard).join(""):'<div class="empty"><b>Tout est à jour</b>Aucun compte n'attend une validation.</div>';}catch(e){fail(e);}}
+async function loadApprovals(){try{const rows=await rpc("list_pending_players");$("queue-count").textContent=rows.length+" dossier(s)";$("pending-badge").textContent=rows.length;$("approval-list").innerHTML=rows.length?rows.map(queueCard).join(""):'<div class="empty"><b>Tout est à jour</b>Aucun compte n’attend une validation.</div>';}catch(e){fail(e);}}
 let pendingDecision=null;
 function closeDecision(){$("decision-modal").classList.remove("open");pendingDecision=null;$("decision-note").value="";}
 function openDecision(id,status){
