@@ -33,3 +33,12 @@ Les comptes utilisent Supabase Auth. Les données de progression du compte sont 
 L'envoi des e-mails de confirmation dépend du quota SMTP configuré dans Supabase. Le serveur SMTP intégré a une limite stricte ; un fournisseur SMTP et un domaine d'envoi vérifié seront nécessaires pour une ouverture publique fiable. Ne désactivez pas la confirmation des e-mails pour contourner cette limite.
 
 Voir la politique de confidentialité : ./privacy.html
+
+
+## Espace MoneyClick Entreprises
+- Page de présentation et espace de démonstration : `entreprises.html`.
+- Préparation de campagnes, choix d'objectif, zone et volume d'échantillon.
+- Brouillons et profil de démonstration enregistrés uniquement dans le navigateur.
+- Vue d'ensemble, exemples d'analyses et offres sur devis à finaliser.
+- Les chiffres d'exemple sont fictifs ; aucune campagne n'est publiée et aucune entreprise n'est facturée.
+- Aucun paiement, retrait, versement ou collecte de coordonnées financières n'est activé.
