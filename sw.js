@@ -1,4 +1,4 @@
-const CACHE="moneyclick-static-v28";
+const CACHE="moneyclick-static-v29";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./privacy.html","./plus.js","./rewards.js","./surveys.js","./reglement.html","./entreprises.html"];
 
 self.addEventListener("install",event=>{
