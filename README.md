@@ -42,3 +42,13 @@ Voir la politique de confidentialité : ./privacy.html
 - Vue d'ensemble, exemples d'analyses et offres sur devis à finaliser.
 - Les chiffres d'exemple sont fictifs ; aucune campagne n'est publiée et aucune entreprise n'est facturée.
 - Aucun paiement, retrait, versement ou collecte de coordonnées financières n'est activé.
+
+
+## Demandes d'intégration commerciale
+- Les demandes soumises depuis `entreprises.html` sont enregistrées dans Supabase via la RPC publique `submit_business_integration_request`, avec validation des champs et anti-doublon de courte durée.
+- Les demandes ne sont pas directement lisibles par les visiteurs : RLS activée, aucun accès direct aux lignes pour `anon` ou `authenticated`.
+- La console d'administration ajoute l'onglet « Demandes entreprises » pour examiner, suivre et annoter les demandes.
+- Statuts de suivi : nouvelle, en examen, devis préparé (hors plateforme), refusée, clôturée.
+- Les actions de suivi sont limitées au rôle administrateur et journalisées.
+- Aucun paiement, encaissement, facture en ligne, dépôt, retrait ou versement n'est activé. Les devis sont préparés et traités hors plateforme par un responsable habilité.
+- Les demandes ne collectent pas d'adresse personnelle, de document d'identité ni de coordonnées financières.
