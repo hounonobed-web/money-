@@ -1,6 +1,6 @@
 # MoneyClick
 
-MoneyClick est un jeu web mobile-first de progression, avec une interface noir et or et des points strictement virtuels.
+MoneyClick est un service web mobile-first de progression, avec une interface noir et or et des points strictement virtuels.
 
 ## Fonctionnalités
 - Interface en français, anglais, espagnol et portugais.
