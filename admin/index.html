@@ -103,7 +103,21 @@ textarea.note{min-height:58px;font-size:12px;margin-top:8px}
    <section class="view" id="view-users"><section class="panel"><div class="panel-head"><div><h2>Répertoire des utilisateurs</h2><div class="panel-sub">Recherche par e-mail, nom, prénom ou pseudonyme.</div></div></div><div class="searchbar"><input id="user-search" type="search" placeholder="Rechercher un utilisateur…"><button id="search-btn" class="primary">Rechercher</button><button id="export-users" class="ghost" type="button">↓ Exporter CSV</button></div><div id="user-results"></div></section></section>
    <section class="view" id="view-messages"><section class="panel"><div class="panel-head"><div><h2>Messages reçus</h2><div class="panel-sub">Messages envoyés depuis l'espace utilisateur.</div></div></div><div id="message-list"></div></section></section>
    <section class="view" id="view-announcements"><section class="panel"><div class="panel-head"><div><h2>Publier une annonce</h2><div class="panel-sub">L'annonce sera visible dans l'espace MoneyClick public.</div></div></div><label class="small muted" for="announcement">Message (300 caractères maximum)</label><textarea id="announcement" maxlength="300" placeholder="Écrivez une information utile aux joueurs…"></textarea><div class="row" style="margin-top:12px"><span class="small muted" id="announcement-length">0 / 300</span><button id="publish" class="primary">Publier l'annonce</button></div></section></section>
-   <section class="view" id="view-identity"><section class="panel"><div class="panel-head"><div><h2>Vérification d'identité</h2><div class="panel-sub">Préparation du futur parcours de vérification.</div></div><span class="chip pending">Phase de préparation</span></div><div class="kyc-placeholder"><div class="lock">▣</div><h2>Module KYC non activé</h2><p class="muted">Aucun document d'identité n'est collecté par cette version. Le module sera activé après définition des données strictement nécessaires, des règles de conservation et des contrôles d'accès.</p><ul class="muted small"><li>Stockage privé et accès temporaire aux pièces.</li><li>Accès réservé aux administrateurs habilités.</li><li>Historique des consultations et décisions.</li><li>Procédure de correction, suppression et conservation limitée.</li></ul><p class="small gold">Ne demandez pas aux utilisateurs d'envoyer leurs pièces par e-mail ou messagerie.</p></div></section></section>
+   <section class="view" id="view-identity">
+    <section class="panel">
+     <div class="panel-head"><div><h2>Identité & KYC — mode sécurisé</h2><div class="panel-sub">Suivi administratif et simulation avec dossiers entièrement fictifs.</div></div><span class="chip approved">Démo activée</span></div>
+     <div class="kyc-placeholder"><div class="lock">▣</div><h2>Aucune donnée d'identité n'est collectée</h2><p class="muted">Cette console permet de tester les statuts, les décisions administratives et le journal d'audit avec des dossiers de démonstration. Aucun nom réel, document, selfie, numéro de pièce, adresse ou justificatif n'est demandé ni stocké.</p><p class="small gold">N'envoyez jamais de pièce d'identité par cette interface, par e-mail ou par messagerie.</p></div>
+    </section>
+    <div class="stats">
+     <article class="stat"><div class="stat-top">En attente <span class="stat-icon">◷</span></div><strong id="kyc-pending">—</strong><small>Dossiers fictifs</small></article>
+     <article class="stat"><div class="stat-top">En examen <span class="stat-icon">⌕</span></div><strong id="kyc-review">—</strong><small>Simulation uniquement</small></article>
+     <article class="stat"><div class="stat-top">Clôturés <span class="stat-icon">✓</span></div><strong id="kyc-closed">—</strong><small>Dossiers fictifs</small></article>
+    </div>
+    <section class="panel">
+     <div class="panel-head"><div><h2>Dossiers de démonstration</h2><div class="panel-sub">Les changements de statut sont consignés dans le journal d'audit.</div></div><button class="primary btn-sm" id="kyc-add-demo" type="button">＋ Ajouter un dossier fictif</button></div>
+     <div id="kyc-demo-list"><div class="empty">Chargement des dossiers de démonstration…</div></div>
+    </section>
+   </section>
    <section class="view" id="view-audit"><section class="panel"><div class="panel-head"><div><h2>Journal d'audit</h2><div class="panel-sub">Historique des actions effectuées dans la console.</div></div></div><div id="audit-list"></div></section></section>
   </main>
  </div>
@@ -163,7 +177,7 @@ const num=v=>Number(v||0).toLocaleString("fr-FR");
 function toast(msg){clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3500);}
 function fail(e){toast(e?.message||"Une erreur est survenue.");}
 async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
-function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("page-title").textContent=titles[name]||"Console";$("sidebar").classList.remove("open");if(name==="approvals")loadApprovals();if(name==="users")searchUsers();if(name==="messages")loadMessages();if(name==="audit")loadLogs();}
+function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("page-title").textContent=titles[name]||"Console";$("sidebar").classList.remove("open");if(name==="approvals")loadApprovals();if(name==="users")searchUsers();if(name==="messages")loadMessages();if(name==="audit")loadLogs();window.dispatchEvent(new CustomEvent("moneyclick:view",{detail:{name}}));}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");
@@ -177,7 +191,7 @@ async function authorize(user){
  currentUser=user;$("admin-email").textContent=user.email||"Administrateur";
  $("login-error").textContent="";
  $("login-screen").style.display="none";$("console").style.display="block";
- await loadAll();return true;
+ await loadAll();window.dispatchEvent(new CustomEvent("moneyclick:admin-ready",{detail:{rpc,toast,esc}}));return true;
 }
 $("login-form").onsubmit=async e=>{
  e.preventDefault();$("login-submit").disabled=true;$("login-error").textContent="Connexion en cours…";
@@ -257,5 +271,8 @@ if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("l
 }
 })();
 </script>
+<script src="./surveys.js?v=1"></script>
+<script src="./kyc.js?v=1"></script>
+<script src="./business.js?v=1"></script>
 </body>
 </html>
