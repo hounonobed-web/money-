@@ -18,6 +18,9 @@ style.textContent=`
 #app>[data-page="rewards"] .reward-status.accepted_test{background:#eaf6ef;color:#20744e}
 #app>[data-page="rewards"] .reward-status.rejected{background:#fff0f0;color:#a43e48}
 #app>[data-page="rewards"] .reward-status.cancelled{background:#f1f3f7;color:#5f6b7c}
+#app>[data-page="rewards"] .review-note{min-height:58px;margin:6px 0 0;font-size:12px;max-width:260px}
+#app>[data-page="rewards"] .reward-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#app>[data-page="rewards"] .reward-actions button{min-height:34px;font-size:11px;padding:0 10px}
 `;
 document.head.appendChild(style);
 const nav=document.querySelector("#app nav");
@@ -57,7 +60,7 @@ function showPage(){
 }
 tab.addEventListener("click",showPage);
 const statusLabel=s=>({pending:"En attente",accepted_test:"Acceptée en test",rejected:"Refusée",cancelled:"Annulée"}[s]||"Inconnue");
-const date=v=>new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
+const date=v=>new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(v));
 async function load(){
  const user=M.user();if(!user)return;
  $("reward-history").textContent="Chargement…";
@@ -80,7 +83,7 @@ async function load(){
     </div>
     <div style="display:grid;gap:7px;justify-items:end">
      <span class="reward-status ${esc(r.status)}">${statusLabel(r.status)}</span>
-     ${isAdmin&&r.status==="pending"?'<div class="row"><button type="button" data-review="accepted_test" data-id="'+r.id+'">Accepter test</button><button type="button" class="danger" data-review="rejected" data-id="'+r.id+'">Refuser</button></div>':""}
+     ${isAdmin&&r.status==="pending"?'<textarea class="review-note" id="review-note-'+r.id+'" maxlength="300" placeholder="Note facultative pour le demandeur"></textarea><div class="reward-actions"><button type="button" data-review="accepted_test" data-id="'+r.id+'">Accepter en test</button><button type="button" class="danger" data-review="rejected" data-id="'+r.id+'">Refuser</button></div>':(!isAdmin&&r.status==="pending"&&r.user_id===user.id?'<div class="reward-actions"><button type="button" data-cancel="'+r.id+'">Annuler la demande</button></div>':"")}
     </div>
    </article>`).join(""):'<p class="muted">Aucune demande pour le moment.</p>';
   $("reward-form").hidden=isAdmin;
@@ -109,12 +112,27 @@ $("reward-form").addEventListener("submit",async e=>{
 });
 $("reward-refresh").addEventListener("click",load);
 $("reward-history").addEventListener("click",async e=>{
+ const cancel=e.target.closest("[data-cancel]");
+ if(cancel){
+  if(cancel.disabled)return;
+  cancel.disabled=true;
+  try{
+   const result=await M.db().rpc("cancel_my_virtual_reward_request",{p_request_id:Number(cancel.dataset.cancel)});
+   if(result.error)throw result.error;
+   if(result.data!==true)throw new Error("Cette demande n'est plus en attente ou ne vous appartient pas.");
+   M.say("Demande annulée. Aucun point n'a été débité.");
+   await load();
+  }catch(err){M.say(err.message||"Annulation impossible.");cancel.disabled=false;}
+  return;
+ }
  const b=e.target.closest("[data-review]");if(!b)return;
  if(M.user()?.app_metadata?.moneyclick_role!=="admin")return;
  b.disabled=true;
+ const note=document.getElementById("review-note-"+b.dataset.id)?.value?.trim()||null;
  try{
-  const r=await M.db().rpc("review_virtual_reward_request",{p_request_id:Number(b.dataset.id),p_decision:b.dataset.review,p_note:null});
+  const r=await M.db().rpc("review_virtual_reward_request",{p_request_id:Number(b.dataset.id),p_decision:b.dataset.review,p_note:note});
   if(r.error)throw r.error;
+  if(r.data!==true)throw new Error("Cette demande a déjà été traitée.");
   M.say(b.dataset.review==="accepted_test"?"Demande marquée acceptée en test.":"Demande de test refusée.");
   await load();
  }catch(err){M.say(err.message||"Décision impossible.");b.disabled=false;}
