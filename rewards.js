@@ -63,13 +63,13 @@ async function load(){
  $("reward-history").textContent="Chargement…";
  try{
   const db=M.db();
+  const isAdmin=user.app_metadata?.moneyclick_role==="admin";
   const [balance,rows]=await Promise.all([
-   db.from("player_stats").select("points").eq("user_id",user.id).single(),
+   isAdmin?Promise.resolve({data:{points:0},error:null}):db.from("player_stats").select("points").eq("user_id",user.id).single(),
    db.from("virtual_reward_requests").select("id,user_id,points_requested,status,created_at,reviewer_note").order("created_at",{ascending:false}).limit(100)
   ]);
   if(balance.error)throw balance.error;if(rows.error)throw rows.error;
-  $("reward-points").textContent=Number(balance.data.points||0).toLocaleString("fr-FR")+" points";
-  const isAdmin=user.app_metadata?.moneyclick_role==="admin";
+  $("reward-points").textContent=isAdmin?"—":Number(balance.data.points||0).toLocaleString("fr-FR")+" points";
   const list=rows.data||[];
   $("reward-history").innerHTML=list.length?list.map(r=>`
    <article class="item">
